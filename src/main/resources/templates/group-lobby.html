@@ -338,6 +338,7 @@
 
 <script th:inline="javascript">
     const roomCode = [[${group.roomCode}]];
+    let lastMemberCount = [[${members.size()}]];
     let remainingSeconds = [[${statusData.remainingSeconds}]];
 
     // Timer
@@ -420,6 +421,10 @@
                 }
                 if (data.status === 3) {
                     showAlert('Phòng đã hết hạn!');
+                }
+                if (data.memberCount != null && Number(data.memberCount) !== Number(lastMemberCount)) {
+                    lastMemberCount = data.memberCount;
+                    location.reload();
                 }
             });
     }, 10000);

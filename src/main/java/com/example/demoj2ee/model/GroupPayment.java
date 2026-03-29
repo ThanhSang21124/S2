@@ -15,8 +15,14 @@ public class GroupPayment {
 
     private double amount; // So tien can tra
     private String status; // PENDING/PAID/TIMEOUT
-    private String qrData; // Du lieu QR mock
-    private String paymentMethod; // Phuong thuc thanh toan (VNPay mock, etc.)
+
+    @Column(columnDefinition = "TEXT")
+    private String qrData; // Chuoi deep-link MoMo (co the rat dai)
+    private String paymentMethod; // Phuong thuc thanh toan (MOMO, VNPAY_MOCK)
+    private String momoOrderId; // Momo transaction ID
+    private String momoRequestId; // Momo request ID
+    private String momoTransId; // Momo transId after payment
+    private String momoResponseCode; // Momo response code (0 = success)
     private LocalDateTime paidAt;
 
     @ManyToOne

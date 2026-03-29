@@ -5,6 +5,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <style>
         :root {
             --primary-red: #E50914;
@@ -49,18 +50,9 @@
             border: 2px solid transparent;
             background: var(--bg-card);
         }
-        .mode-tab:hover {
-            border-color: rgba(102,126,234,0.4);
-        }
-        .mode-tab.active {
-            border-color: var(--accent-purple);
-            background: rgba(102,126,234,0.1);
-        }
-        .mode-tab i {
-            font-size: 1.5rem;
-            margin-bottom: 8px;
-            display: block;
-        }
+        .mode-tab:hover { border-color: rgba(102,126,234,0.4); }
+        .mode-tab.active { border-color: var(--accent-purple); background: rgba(102,126,234,0.1); }
+        .mode-tab i { font-size: 1.5rem; margin-bottom: 8px; display: block; }
         .mode-tab h6 { font-weight: 700; margin: 0; }
         .mode-tab p { font-size: 0.75rem; color: #888; margin: 4px 0 0; }
 
@@ -81,72 +73,23 @@
             gap: 15px;
             transition: all 0.3s;
         }
-        .member-payment-item:hover {
-            background: rgba(102,126,234,0.08);
-        }
-
-        .qr-box {
-            background: white;
-            border-radius: 8px;
-            padding: 10px;
-            width: 120px;
-            height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .qr-box canvas {
-            max-width: 100%;
-            max-height: 100%;
-        }
+        .member-payment-item:hover { background: rgba(102,126,234,0.08); }
 
         .status-paid {
-            background: rgba(40,167,69,0.2);
-            color: #28a745;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 0.8rem;
+            background: rgba(40,167,69,0.2); color: #28a745;
+            padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;
         }
         .status-pending {
-            background: rgba(255,193,7,0.2);
-            color: #ffc107;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 0.8rem;
+            background: rgba(255,193,7,0.2); color: #ffc107;
+            padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;
         }
 
         .btn-pay {
             background: linear-gradient(135deg, #28a745 0%, #15c964 100%);
-            border: none;
-            color: white;
-            padding: 12px 25px;
-            border-radius: 10px;
-            font-weight: 700;
-            transition: all 0.3s;
+            border: none; color: white; padding: 12px 25px;
+            border-radius: 10px; font-weight: 700; transition: all 0.3s;
         }
-        .btn-pay:hover {
-            transform: scale(1.02);
-            box-shadow: 0 10px 30px rgba(40,167,69,0.4);
-            color: #fff;
-        }
-
-        .btn-primary-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            color: white;
-            padding: 12px 25px;
-            border-radius: 10px;
-            font-weight: 700;
-            transition: all 0.3s;
-        }
-        .btn-primary-gradient:hover {
-            transform: scale(1.02);
-            box-shadow: 0 10px 30px rgba(102,126,234,0.4);
-            color: #fff;
-        }
+        .btn-pay:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(40,167,69,0.4); color: #fff; }
 
         .summary-box {
             background: var(--bg-card);
@@ -156,25 +99,51 @@
         }
 
         .progress-bar-custom {
-            height: 8px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            overflow: hidden;
+            height: 8px; background: rgba(255,255,255,0.1);
+            border-radius: 10px; overflow: hidden;
         }
         .progress-bar-fill {
             height: 100%;
             background: linear-gradient(90deg, #667eea, #764ba2);
-            border-radius: 10px;
-            transition: width 0.5s;
+            border-radius: 10px; transition: width 0.5s;
         }
 
         .discount-badge {
-            background: rgba(40,167,69,0.2);
-            color: #28a745;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: 700;
+            background: rgba(40,167,69,0.2); color: #28a745;
+            padding: 5px 15px; border-radius: 20px; font-weight: 700;
         }
+
+        /* ===== MoMo QR Modal ===== */
+        .momo-modal .modal-content { background: #1a1a2e; border: none; border-radius: 16px; }
+        .momo-modal .modal-header { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 20px 24px; }
+        .momo-modal .modal-body { padding: 24px; }
+        .momo-qr-wrapper {
+            background: white; border-radius: 12px;
+            padding: 16px; display: inline-block; margin-bottom: 16px;
+        }
+        .momo-amount-box {
+            background: rgba(255,49,98,0.15); border: 2px solid #ff3162;
+            border-radius: 10px; padding: 12px 20px; color: #ff3162;
+            font-weight: 800; font-size: 1.4rem; display: inline-block; margin-bottom: 16px;
+        }
+        .momo-instruction {
+            background: rgba(255,255,255,0.05); border-radius: 8px;
+            padding: 12px 16px; font-size: 0.85rem; color: #aaa;
+        }
+        .momo-instruction li { margin-bottom: 4px; }
+        .btn-momo-pay {
+            background: linear-gradient(135deg, #ff3162 0%, #ff6b81 100%);
+            border: none; color: white; padding: 12px 25px;
+            border-radius: 10px; font-weight: 700; transition: all 0.3s;
+        }
+        .btn-momo-pay:hover { transform: scale(1.02); box-shadow: 0 8px 25px rgba(255,49,98,0.4); color: #fff; }
+        .btn-momo-confirm {
+            background: linear-gradient(135deg, #28a745 0%, #15c964 100%);
+            border: none; color: white; padding: 10px 20px;
+            border-radius: 8px; font-weight: 700; transition: all 0.3s;
+        }
+        .btn-momo-confirm:hover { transform: scale(1.02); box-shadow: 0 8px 20px rgba(40,167,69,0.4); color: #fff; }
+        .momo-logo { height: 28px; margin-right: 8px; vertical-align: middle; }
     </style>
 </head>
 <body>
@@ -204,10 +173,10 @@
 </div>
 
 <div class="container py-4">
+
     <!-- ALERT -->
     <div id="alert-box" class="alert alert-danger text-center" style="display: none;">
-        <i class="fas fa-exclamation-circle me-2"></i>
-        <span id="alert-text"></span>
+        <i class="fas fa-exclamation-circle me-2"></i><span id="alert-text"></span>
     </div>
 
     <!-- TIEN TRINH -->
@@ -225,26 +194,44 @@
         </div>
     </div>
 
-    <!-- MODE TABS -->
-    <div class="payment-mode-tabs" th:if="${group.paymentMode == 0}">
+    <!-- MODE TABS - CHI CHU PHONG MOI THAY -->
+    <div class="payment-mode-tabs" th:if="${isHost && showModeSelection}">
         <div class="mode-tab active" id="tab-single" onclick="switchMode(0)">
-            <i class="fas fa-user"></i>
-            <h6>Một người trả</h6>
-            <p>1 người thanh toán toàn bộ</p>
+            <i class="fas fa-user"></i><h6>Một người trả</h6><p>1 người thanh toán toàn bộ</p>
         </div>
         <div class="mode-tab" id="tab-split" onclick="switchMode(1)">
-            <i class="fas fa-users"></i>
-            <h6>Chia đều</h6>
-            <p>Mỗi người trả phần của mình</p>
+            <i class="fas fa-users"></i><h6>Chia đều</h6><p>Mỗi người trả phần của mình</p>
         </div>
+    </div>
+
+    <!-- HIENTHI MODE DA CHON -->
+    <div th:if="${!showModeSelection && group.paymentMode == 1}" class="alert text-center mb-4"
+         style="background: rgba(102,126,234,0.15); border: 1px solid rgba(102,126,234,0.3); border-radius: 10px;">
+        <i class="fas fa-users me-2"></i>
+        <span class="fw-bold">Chế độ: Chia đều</span>
+        <span class="text-secondary ms-2 small">— Mỗi người nhấn "Thanh toán MoMo" để quét mã QR</span>
+    </div>
+    <div th:if="${!showModeSelection && group.paymentMode == 0}" class="alert text-center mb-4"
+         style="background: rgba(255,49,98,0.15); border: 1px solid rgba(255,49,98,0.3); border-radius: 10px;">
+        <i class="fas fa-user me-2"></i>
+        <span class="fw-bold">Chế độ: Một người thanh toán</span>
+        <span class="text-secondary ms-2 small">— Quét mã QR bên dưới để thanh toán toàn bộ</span>
+    </div>
+
+    <!-- NON-HOST MEMBER - CHI HIEN THI THONG BAO KHI SINGLE MODE -->
+    <div th:if="${!isHost && group.paymentMode == 0}" class="alert text-center"
+         style="background: rgba(255,49,98,0.1); border: 1px solid rgba(255,49,98,0.2); border-radius: 10px; padding: 30px;">
+        <i class="fas fa-user-check" style="font-size: 2rem; color: #ff3162;"></i>
+        <h5 class="mt-2 mb-2">Một người thanh toán</h5>
+        <p class="text-secondary mb-0 small">Chủ phòng sẽ thanh toán toàn bộ vé cho nhóm.</p>
     </div>
 
     <div class="row g-4">
         <!-- BENH TRAI: THANH TOAN -->
         <div class="col-lg-7">
 
-            <!-- MOT NGUOI TRA -->
-            <div id="panel-single">
+            <!-- MOT NGUOI TRA - CHI HIEN KHI HOST -->
+            <div id="panel-single" th:if="${isHost && (showModeSelection || group.paymentMode == 0)}">
                 <div class="payment-card">
                     <h5 class="fw-bold mb-4">
                         <i class="fas fa-user me-2" style="color: var(--accent-purple);"></i>
@@ -269,54 +256,124 @@
                         <div class="p-3 mb-3" style="background: rgba(40,167,69,0.1); border-radius: 8px; border: 1px solid rgba(40,167,69,0.3);">
                             <div class="d-flex justify-content-between">
                                 <span>Tổng tiền</span>
-                                <span class="fw-bold fs-5" style="color: var(--accent-purple);"
-                                      th:text="${#numbers.formatDecimal(statusData.finalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                                <span class="fw-bold fs-5" style="color: var(--accent-purple);" th:text="${fmtFinalAmount}">0đ</span>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-pay w-100">
-                            <i class="fas fa-credit-card me-2"></i>THANH TOÁN NGAY
-                        </button>
+                        <div class="d-flex flex-column gap-2">
+                            <button type="button" class="btn btn-momo-pay w-100" onclick="openMomoSinglePayment()">
+                                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo" style="height:20px; margin-right:8px; vertical-align:middle;">
+                                Thanh toán MoMo
+                            </button>
+                            <button type="submit" class="btn btn-pay w-100">
+                                <i class="fas fa-credit-card me-2"></i>THANH TOÁN NGAY
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
 
             <!-- CHIA DEU -->
-            <div id="panel-split" style="display: none;">
+            <div id="panel-split" th:if="${group.paymentMode == 1 || (!isHost && !paymentDisplayList.isEmpty())}">
                 <div class="payment-card">
                     <h5 class="fw-bold mb-4">
                         <i class="fas fa-users me-2" style="color: var(--accent-purple);"></i>
                         Thanh toán chia đều
                     </h5>
-                    <p class="text-secondary small mb-3">
-                        Mỗi thành viên quét mã QR để thanh toán phần của mình.
-                    </p>
 
-                    <div th:each="payment : ${payments}" class="member-payment-item" th:id="'payment-item-' + ${payment.id}">
-                        <div class="flex-grow-1">
-                            <div class="fw-bold d-flex align-items-center gap-2">
-                                <span th:text="${payment.member.name}">Nguyễn Văn A</span>
-                                <span th:if="${payment.member.seats != null && !payment.member.seats.empty}"
-                                      class="small text-secondary"
-                                      th:text="'(' + ${payment.member.seats} + ')'">(A1, A2)</span>
+                    <!-- HOST: hien thi tat ca thanh vien -->
+                    <div th:if="${isHost}">
+                        <p class="text-secondary small mb-3">
+                            Mỗi thành viên (bao gồm chủ phòng) quét mã QR để thanh toán phần của mình.
+                        </p>
+
+                        <!-- Danh sach thanh vien -->
+                        <th:block th:each="pd : ${paymentDisplayList}">
+                            <div class="member-payment-item" th:id="'payment-item-' + ${pd.id}">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold d-flex align-items-center gap-2">
+                                        <span th:text="${pd.memberName}">Nguyễn Văn A</span>
+                                        <span th:if="${pd.member != null && pd.member.seats != null && !pd.member.seats.empty}"
+                                              class="small text-secondary"
+                                              th:text="'(' + ${pd.member.seats} + ')'">(A1, A2)</span>
+                                        <span th:if="${pd.member != null && pd.member.isCreator}" class="badge bg-danger" style="font-size: 0.6rem;">CHỦ PHÒNG</span>
+                                    </div>
+                                    <div class="small text-secondary" th:if="${pd.member != null}" th:text="${pd.member.email}">email</div>
+                                </div>
+                                <div class="text-end me-3">
+                                    <div class="fw-bold" style="color: var(--accent-purple);"
+                                         th:text="${pd.fmtAmount}">90,000đ</div>
+                                    <div th:if="${pd.status == 'PAID'}" class="status-paid">
+                                        <i class="fas fa-check me-1"></i>Đã trả
+                                    </div>
+                                    <div th:if="${pd.status != 'PAID'}" class="status-pending">
+                                        <i class="fas fa-clock me-1"></i>Chưa trả
+                                    </div>
+                                </div>
+                                <div th:if="${pd.status != 'PAID'}">
+                                    <button class="btn btn-momo-pay btn-sm"
+                                            th:attr="data-payment-id=${pd.id}, data-member-name=${pd.memberEscaped}, data-amount=${pd.roundedAmount}"
+                                            onclick="openMomoModalSplitFromButton(this)">
+                                        <i class="fas fa-qrcode me-1"></i> Thanh toán MoMo
+                                    </button>
+                                </div>
                             </div>
-                            <div class="small text-secondary" th:text="${payment.member.email}">email</div>
-                        </div>
-                        <div class="text-end me-3">
-                            <div class="fw-bold" style="color: var(--accent-purple);"
-                                 th:text="${#numbers.formatDecimal(payment.amount, 0, 'COMMA', 0, 'POINT')} + 'đ'">90,000đ</div>
-                            <div th:if="${payment.status == 'PAID'}" class="status-paid">
-                                <i class="fas fa-check me-1"></i>Đã trả
-                            </div>
-                            <div th:if="${payment.status != 'PAID'}" class="status-pending">
-                                <i class="fas fa-clock me-1"></i>Chưa trả
-                            </div>
-                        </div>
-                        <div th:if="${payment.status != 'PAID'}" class="d-flex flex-column gap-2">
-                            <button class="btn btn-pay btn-sm"
-                                    th:onclick="'confirmPayment(' + ${payment.id} + ')'">
-                                <i class="fas fa-qrcode me-1"></i> Đã trả
+                        </th:block>
+
+                        <!-- Chu phong chua thanh toan: hien thi nut noi bat -->
+                        <div th:if="${currentPayment != null && currentPayment.status != 'PAID'}" class="mt-3 p-3 text-center"
+                             style="background: rgba(255,49,98,0.1); border: 2px solid rgba(255,49,98,0.3); border-radius: 12px;">
+                            <div class="small text-secondary mb-2">Phần thanh toán của bạn (chủ phòng)</div>
+                            <div class="fw-bold mb-2" style="color: #ff3162; font-size: 1.3rem;" th:text="${fmtCurrentAmount}">0đ</div>
+                            <button class="btn btn-momo-pay w-100 py-2"
+                                    th:attr="data-payment-id=${currentPaymentId}, data-member-name=${currentMemberName}, data-amount=${currentPaymentAmount}"
+                                    onclick="openMomoModalSplitFromButton(this)">
+                                <i class="fas fa-qrcode me-2"></i> Thanh toán MoMo của bạn
                             </button>
                         </div>
+                    </div>
+
+                    <!-- MEMBER: hien thi tat ca thanh vien (chi xem, khong co nut thanh toan cua nguoi khac) -->
+                    <div th:if="${!isHost}">
+                        <p class="text-secondary small mb-3">
+                            Theo dõi tiến độ thanh toán của các thành viên trong nhóm.
+                        </p>
+
+                        <!-- Danh sach tat ca thanh vien (tu paymentDisplayList - moi thanh vien deu co payment) -->
+                        <th:block th:each="pd : ${paymentDisplayList}">
+                            <div class="member-payment-item" th:id="'payment-item-' + ${pd.id}">
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold d-flex align-items-center gap-2">
+                                        <span th:text="${pd.memberName}">Nguyễn Văn A</span>
+                                        <span th:if="${pd.member != null && pd.member.seats != null && !pd.member.seats.empty}"
+                                              class="small text-secondary"
+                                              th:text="'(' + ${pd.member.seats} + ')'">(A1, A2)</span>
+                                        <span th:if="${pd.member != null && pd.member.isCreator}" class="badge bg-danger" style="font-size: 0.6rem;">CHỦ PHÒNG</span>
+                                    </div>
+                                    <div class="small text-secondary" th:if="${pd.member != null}" th:text="${pd.member.email}">email</div>
+                                </div>
+                                <div class="text-end me-3">
+                                    <div class="fw-bold" style="color: var(--accent-purple);"
+                                         th:text="${pd.fmtAmount}">90,000đ</div>
+                                    <div th:if="${pd.status == 'PAID'}" class="status-paid">
+                                        <i class="fas fa-check me-1"></i>Đã trả
+                                    </div>
+                                    <div th:if="${pd.status != 'PAID'}" class="status-pending">
+                                        <i class="fas fa-clock me-1"></i>Chưa trả
+                                    </div>
+                                </div>
+                                <!-- Chi hien thi nut thanh toan CHO KHOAN CUA CHINH MINH -->
+                                <div th:if="${pd.member != null && pd.member.id == currentMember.id && pd.status != 'PAID'}">
+                                    <button class="btn btn-momo-pay btn-sm"
+                                            th:attr="data-payment-id=${pd.id}, data-member-name=${pd.memberEscaped}, data-amount=${pd.roundedAmount}"
+                                            onclick="openMomoModalSplitFromButton(this)">
+                                        <i class="fas fa-qrcode me-1"></i> Thanh toán
+                                    </button>
+                                </div>
+                                <div th:if="${pd.member != null && pd.member.id == currentMember.id && pd.status == 'PAID'}">
+                                    <div class="status-paid"><i class="fas fa-check me-1"></i>Hoàn tất</div>
+                                </div>
+                            </div>
+                        </th:block>
                     </div>
 
                     <div id="split-result" class="mt-3 p-3 text-center" style="display: none;"></div>
@@ -330,7 +387,6 @@
                 <h6 class="fw-bold mb-3 border-bottom border-secondary pb-2">
                     <i class="fas fa-receipt me-2" style="color: var(--accent-purple);"></i>Tóm tắt
                 </h6>
-
                 <div class="d-flex justify-content-between mb-2">
                     <span class="text-secondary small">Phòng chiếu</span>
                     <span class="fw-bold" th:text="${showtime.room.name}">Phòng 1</span>
@@ -352,7 +408,14 @@
                 <div class="d-flex justify-content-between">
                     <span class="fw-bold">TỔNG CỘNG</span>
                     <span class="fw-bold" style="color: var(--accent-purple); font-size: 1.3rem;"
-                          th:text="${#numbers.formatDecimal(statusData.finalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                          th:text="${fmtFinalAmount}">0đ</span>
+                </div>
+
+                <!-- So tien cua minh khi chia deu -->
+                <div th:if="${group.paymentMode == 1 && currentPayment != null && !isHost}" class="mt-3 p-3"
+                     style="background: rgba(255,49,98,0.1); border-radius: 8px; border: 1px solid rgba(255,49,98,0.3);">
+                    <div class="small text-secondary mb-1">Số tiền bạn cần trả:</div>
+                    <div class="fw-bold" style="color: #ff3162; font-size: 1.2rem;" th:text="${fmtCurrentAmount}">0đ</div>
                 </div>
             </div>
 
@@ -361,84 +424,334 @@
                     <i class="fas fa-info-circle me-1"></i> Hướng dẫn thanh toán chia đều
                 </h7>
                 <ol class="small text-secondary mb-0 ps-3">
-                    <li class="mb-1">Chuyển sang tab "Chia đều"</li>
-                    <li class="mb-1">Mỗi thành viên nhấn "Đã trả" sau khi chuyển khoản</li>
-                    <li class="mb-1">Vé được xác nhận khi tất cả đã trả</li>
-                    <li>Mã QR là mô phỏng - bấm "Đã trả" để xác nhận</li>
+                    <li class="mb-1">Mỗi thành viên nhấn "Thanh toán MoMo" để hiện mã QR</li>
+                    <li class="mb-1">Quét mã QR bằng ứng dụng MoMo</li>
+                    <li class="mb-1">Bấm <strong>"Đã thanh toán"</strong> để xác nhận</li>
+                    <li>Vé được xác nhận khi tất cả thành viên đã trả</li>
                 </ol>
             </div>
         </div>
     </div>
 </div>
 
-<script th:inline="javascript">
-    const roomCode = [[${group.roomCode}]];
-    const paymentMode = [[${group.paymentMode}]];
-    const confirmedCount = [[${statusData.confirmedCount}]];
-    const totalPayments = [[${payments.size()}]];
+<!-- ===== MOMO QR MODAL ===== -->
+<div class="modal fade momo-modal" id="momoQrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-white">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo" class="momo-logo">
+                    Thanh toán MoMo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="momo-amount-box" id="momo-amount-display">0đ</div>
+                <div class="momo-qr-wrapper">
+                    <div id="momo-qr-canvas"></div>
+                </div>
+                <p class="small text-secondary mb-1">Mã đơn: <strong id="momo-order-id">--</strong></p>
+                <p class="small text-secondary mb-3" id="momo-member-name"></p>
+                <div class="momo-instruction text-start mb-4">
+                    <p class="text-white small fw-bold mb-2">
+                        <i class="fas fa-mobile-alt me-1" style="color:#ff3162;"></i> Hướng dẫn thanh toán:
+                    </p>
+                    <ol class="mb-0 ps-3">
+                        <li>Mở ứng dụng <strong>MoMo</strong> trên điện thoại</li>
+                        <li>Quét mã QR bên trên hoặc bấm <strong>"Mở MoMo"</strong></li>
+                        <li>Xác nhận thanh toán trên ứng dụng MoMo</li>
+                        <li>Bấm <strong>"Đã thanh toán"</strong> bên dưới để xác nhận</li>
+                    </ol>
+                </div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a id="momo-deeplink-btn" href="#" target="_blank" class="btn btn-momo-pay">
+                        <i class="fas fa-mobile-alt me-1"></i> Mở MoMo
+                    </a>
+                    <button type="button" class="btn btn-momo-confirm" id="btn-momo-confirm">
+                        <i class="fas fa-check-circle me-1"></i> Đã thanh toán
+                    </button>
+                </div>
+                <div id="momo-confirm-result" class="mt-3 small" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    // Khoi tao dung tab
-    if (paymentMode === 1) {
-        switchMode(1);
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    /* Cac bien nay la gia tri thuan (primitive) - Khong co T(...) hay new ...() */
+    var _roomCode    = /*[[${group.roomCode}]]*/ '';
+    var _paymentMode = /*[[${group.paymentMode}]]*/ 0;
+    var _isHost      = /*[[${isHost}]]*/ false;
+    var _showModeSel = /*[[${showModeSelection}]]*/ false;
+    var _cpId        = /*[[${currentPaymentId}]]*/ 0;
+    var _cpAmount    = /*[[${currentPaymentAmount}]]*/ 0;
+    var _cpName      = /*[[${currentMemberName}]]*/ '';
+    var _finalAmount = /*[[${currentPaymentAmount}]]*/ 0;
+
+    var momoCheckInterval = null;
+
+    // === AUTO MO QR KHI VAO TRANG ===
+    if (_isHost && _paymentMode === 0 && !_showModeSel) {
+        setTimeout(function() { openMomoSinglePayment(); }, 500);
+    }
+    if (_isHost && _paymentMode === 1 && _cpId && _cpAmount > 0) {
+        setTimeout(function() {
+            openMomoModalSplit(_cpId, _cpName, _cpAmount);
+        }, 800);
+    }
+
+    function openMomoSinglePayment() {
+        var nameEl = document.querySelector('input[name="customerName"]');
+        var name = nameEl ? nameEl.value : '';
+        openMomoModalSingle('single', name, _finalAmount);
     }
 
     function switchMode(mode) {
-        document.getElementById('panel-single').style.display = mode === 0 ? 'block' : 'none';
-        document.getElementById('panel-split').style.display = mode === 1 ? 'block' : 'none';
-        document.getElementById('tab-single').classList.toggle('active', mode === 0);
-        document.getElementById('tab-split').classList.toggle('active', mode === 1);
+        fetch('/group/' + _roomCode + '/setup-split', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'paymentMode=' + mode
+        }).then(function() {
+            if (mode === 0) {
+                setTimeout(function() { openMomoSinglePayment(); }, 300);
+            } else {
+                location.reload();
+            }
+        });
+    }
 
-        if (mode === 1) {
-            fetch('/group/' + roomCode + '/setup-split', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'paymentMode=1'
-            }).then(() => location.reload());
+    // Lay du lieu tu button (data-attribute) - tranh loi T(...) trong th:onclick
+    function openMomoModalSplitFromButton(btn) {
+        var pid    = parseInt(btn.getAttribute('data-payment-id'), 10);
+        var name   = btn.getAttribute('data-member-name') || '';
+        var amount = parseInt(btn.getAttribute('data-amount'), 10) || 0;
+        openMomoModalSplit(pid, name, amount);
+    }
+
+    function openMomoModalSingle(paymentIdOrMode, memberName, amount) {
+        var mode = (paymentIdOrMode === 'single') ? 'single' : 'split';
+        var paymentId = (mode === 'single') ? 'single' : paymentIdOrMode;
+        var displayAmount = Math.round(Number(amount));
+
+        document.getElementById('momo-amount-display').textContent = formatCurrency(displayAmount);
+        document.getElementById('momo-member-name').textContent = memberName ? ('Thành viên: ' + memberName) : '';
+        document.getElementById('momo-order-id').textContent = '--';
+        document.getElementById('momo-confirm-result').style.display = 'none';
+        document.getElementById('momo-deeplink-btn').href = '#';
+        document.getElementById('momo-qr-canvas').innerHTML = '<div class="text-dark p-3">Đang tải mã QR...</div>';
+        document.getElementById('btn-momo-confirm').disabled = false;
+        document.getElementById('btn-momo-confirm').innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã thanh toán';
+
+        var modalEl = document.getElementById('momoQrModal');
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+
+        var url = mode === 'single'
+            ? '/group/' + _roomCode + '/momo-qr-single'
+            : '/group/' + _roomCode + '/momo-qr?paymentId=' + paymentId;
+
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    document.getElementById('momo-order-id').textContent = data.orderId;
+                    document.getElementById('momo-deeplink-btn').href = data.qrContent;
+                    generateQrCode(data.qrContent);
+                    modalEl.dataset.paymentId = data.paymentId || paymentId;
+                    modalEl.dataset.mode = mode;
+                    startMomoPolling();
+                } else {
+                    document.getElementById('momo-qr-canvas').innerHTML =
+                        '<div class="text-danger p-3">Lỗi: ' + (data.message || '') + '</div>';
+                }
+            })
+            .catch(function() {
+                document.getElementById('momo-qr-canvas').innerHTML =
+                    '<div class="text-danger p-3">Không thể tải mã QR</div>';
+            });
+    }
+
+    function openMomoModalSplit(paymentId, memberName, amount) {
+        openMomoModalSingle(paymentId, memberName, amount);
+    }
+
+    function generateQrCode(data) {
+        try {
+            var qr = qrcode(0, 'M');
+            qr.addData(data);
+            qr.make();
+            document.getElementById('momo-qr-canvas').innerHTML = qr.createSvgTag(6, 6);
+        } catch (e) {
+            document.getElementById('momo-qr-canvas').innerHTML =
+                '<div class="text-secondary p-3 small">QR không khả dụng.<br>Vui lòng dùng nút "Mở MoMo".</div>';
         }
     }
 
-    function confirmPayment(paymentId) {
-        fetch('/group/' + roomCode + '/pay-split', {
+    function startMomoPolling() {
+        if (momoCheckInterval) clearInterval(momoCheckInterval);
+        momoCheckInterval = setInterval(function() {
+            fetch('/group/' + _roomCode + '/status')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.status === 2 || data.allPaid) {
+                        clearInterval(momoCheckInterval);
+                        var m = bootstrap.Modal.getInstance(document.getElementById('momoQrModal'));
+                        if (m) m.hide();
+                        location.href = '/group/' + _roomCode + '/success';
+                    }
+                });
+        }, 3000);
+    }
+
+    // === Nut "Da thanh toan" trong modal ===
+    document.getElementById('btn-momo-confirm').addEventListener('click', function() {
+        var modalEl = document.getElementById('momoQrModal');
+        var paymentId = modalEl.dataset.paymentId;
+        var mode = modalEl.dataset.mode || 'split';
+        if (!paymentId) return;
+        var btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang xử lý...';
+
+        if (mode === 'single') {
+            var form = document.querySelector('#panel-single form');
+            if (form) form.submit();
+            return;
+        }
+
+        fetch('/group/' + _roomCode + '/momo-confirm', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'paymentId=' + paymentId
         })
-        .then(r => r.json())
-        .then(data => {
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
             if (data.success) {
-                if (data.allPaid) {
-                    location.href = '/group/' + roomCode + '/success';
-                } else {
-                    location.reload();
-                }
+                var modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+                updatePaymentItemUI(paymentId);
+                fetch('/group/' + _roomCode + '/status')
+                    .then(function(r) { return r.json(); })
+                    .then(function(s) {
+                        if (s.allPaid) location.href = '/group/' + _roomCode + '/success';
+                    });
             } else {
-                showAlert(data.message || 'Có lỗi xảy ra');
+                var result = document.getElementById('momo-confirm-result');
+                result.style.display = 'block';
+                result.style.color = '#ff3162';
+                result.innerHTML = '<i class="fas fa-times-circle me-1"></i> ' + (data.message || 'Lỗi xác nhận');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã thanh toán';
             }
         })
-        .catch(() => showAlert('Có lỗi xảy ra'));
-    }
+        .catch(function() {
+            var result = document.getElementById('momo-confirm-result');
+            result.style.display = 'block';
+            result.style.color = '#ff3162';
+            result.innerHTML = '<i class="fas fa-times-circle me-1"></i> Lỗi kết nối';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã thanh toán';
+        });
+    });
 
-    function showAlert(msg) {
-        const box = document.getElementById('alert-box');
-        document.getElementById('alert-text').innerText = msg;
-        box.style.display = 'block';
-        setTimeout(() => { box.style.display = 'none'; }, 5000);
-    }
+    document.getElementById('momoQrModal').addEventListener('hidden.bs.modal', function() {
+        if (momoCheckInterval) clearInterval(momoCheckInterval);
+    });
 
-    // Poll status
-    setInterval(() => {
-        fetch('/group/' + roomCode + '/status')
-            .then(r => r.json())
-            .then(data => {
-                if (data.allPaid) {
-                    location.href = '/group/' + roomCode + '/success';
+    // === Cap nhat UI mot payment item sau khi thanh toan ===
+    function updatePaymentItemUI(paymentId) {
+        var item = document.getElementById('payment-item-' + paymentId);
+        if (item) {
+            var btn = item.querySelector('.btn-momo-pay');
+            if (btn) btn.style.display = 'none';
+            var pending = item.querySelector('.status-pending');
+            if (pending) {
+                pending.className = 'status-paid';
+                pending.innerHTML = '<i class="fas fa-check me-1"></i>Đã trả';
+            }
+        }
+
+        // An nut noi bat cua chu phong
+        var mySection = document.querySelector('.mt-3.p-3.text-center[style*="rgba(255,49,98)"]');
+        if (mySection) {
+            var myBtn = mySection.querySelector('.btn-momo-pay');
+            if (myBtn) myBtn.style.display = 'none';
+        }
+
+        // Cap nhat progress bar
+        fetch('/group/' + _roomCode + '/status')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var confirmed = data.confirmedCount || 0;
+                var total = data.payments ? data.payments.length : 0;
+                var pct = total > 0 ? (confirmed / total * 100) : 0;
+                var bar = document.getElementById('progress-bar');
+                var text = document.getElementById('progress-text');
+                if (bar) bar.style.width = pct + '%';
+                if (text) text.innerHTML = confirmed + '/' + total + ' đã thanh toán';
+
+                if (data.payments) {
+                    data.payments.forEach(function(p) {
+                        if (p.status === 'PAID') {
+                            var i = document.getElementById('payment-item-' + p.id);
+                            if (i) {
+                                var b = i.querySelector('.btn-momo-pay');
+                                if (b) b.style.display = 'none';
+                                var pen = i.querySelector('.status-pending');
+                                if (pen) {
+                                    pen.className = 'status-paid';
+                                    pen.innerHTML = '<i class="fas fa-check me-1"></i>Đã trả';
+                                }
+                            }
+                        }
+                    });
                 }
-                if (data.confirmedCount !== confirmedCount) {
-                    location.reload();
+            });
+    }
+
+    // === Poll trang thai moi 5s ===
+    setInterval(function() {
+        fetch('/group/' + _roomCode + '/status')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 2 || data.allPaid) {
+                    location.href = '/group/' + _roomCode + '/success';
+                    return;
+                }
+                var confirmed = data.confirmedCount || 0;
+                var total = data.payments ? data.payments.length : 0;
+                var pct = total > 0 ? (confirmed / total * 100) : 0;
+                var bar = document.getElementById('progress-bar');
+                var text = document.getElementById('progress-text');
+                if (bar) bar.style.width = pct + '%';
+                if (text) text.innerHTML = confirmed + '/' + total + ' đã thanh toán';
+
+                if (data.payments) {
+                    data.payments.forEach(function(p) {
+                        if (p.status === 'PAID') {
+                            var i = document.getElementById('payment-item-' + p.id);
+                            if (i) {
+                                var b = i.querySelector('.btn-momo-pay');
+                                if (b) b.style.display = 'none';
+                                var pen = i.querySelector('.status-pending');
+                                if (pen) {
+                                    pen.className = 'status-paid';
+                                    pen.innerHTML = '<i class="fas fa-check me-1"></i>Đã trả';
+                                }
+                            }
+                        }
+                    });
                 }
             });
     }, 5000);
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(Number(amount))) + 'đ';
+    }
+    /*]]>*/
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

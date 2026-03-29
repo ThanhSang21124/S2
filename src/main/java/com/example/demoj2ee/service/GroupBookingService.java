@@ -91,6 +91,47 @@ public class GroupBookingService {
         return groupMemberRepository.save(member);
     }
 
+    /**
+     * Đảm bảo user đã đăng nhập có bản ghi trong phòng (mở URL /group/{code} hoặc tham gia bằng mã).
+     * Nếu đã được mời trước (joinStatus=0) thì chuyển sang đã tham gia (1).
+     */
+    @Transactional
+    public GroupMember ensureLoggedInMember(Long groupId, User user) {
+        if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
+            return null;
+        }
+        GroupBooking group = groupBookingRepository.findById(groupId).orElse(null);
+        if (group == null || group.getStatus() == 2 || group.getStatus() == 3) {
+            return null;
+        }
+        Optional<GroupMember> existing = groupMemberRepository.findByGroupBookingIdAndEmail(groupId, user.getEmail());
+        if (existing.isPresent()) {
+            GroupMember m = existing.get();
+            if (m.getJoinStatus() == 0) {
+                m.setJoinStatus(1);
+                groupMemberRepository.save(m);
+            }
+            return m;
+        }
+        String phone = user.getPhone();
+        if (phone == null || phone.isBlank()) {
+            phone = "0000000000";
+        }
+        String name = user.getFullName();
+        if (name == null || name.isBlank()) {
+            name = user.getEmail();
+        }
+        GroupMember member = new GroupMember();
+        member.setGroupBooking(group);
+        member.setName(name);
+        member.setEmail(user.getEmail());
+        member.setPhone(phone);
+        member.setCreator(false);
+        member.setJoinStatus(1);
+        member.setSeats("");
+        return groupMemberRepository.save(member);
+    }
+
     // ============================================================
     // CHON GHE
     // ============================================================
@@ -232,15 +273,14 @@ public class GroupBookingService {
         double amountPerPerson = (group.getFinalAmount() / memberWithSeats);
 
         for (GroupMember m : members) {
-            if (m.getSeatCount() == 0) continue;
-
+            // Tao payment cho tat ca thanh vien, ke ca so tien = 0 (neu khong co ghe)
             GroupPayment payment = new GroupPayment();
             payment.setGroupBooking(group);
             payment.setMember(m);
             payment.setAmount(amountPerPerson * m.getSeatCount());
             payment.setStatus("PENDING");
-            payment.setPaymentMethod("VNPAY_MOCK");
-            payment.setQrData(generateMockQRData(m.getEmail(), payment.getAmount()));
+            payment.setPaymentMethod("MOMO");
+            payment.setQrData(null);
             groupPaymentRepository.save(payment);
         }
     }

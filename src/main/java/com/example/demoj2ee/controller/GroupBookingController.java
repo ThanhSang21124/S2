@@ -3,6 +3,8 @@ package com.example.demoj2ee.controller;
 import com.example.demoj2ee.model.*;
 import com.example.demoj2ee.repository.*;
 import com.example.demoj2ee.service.GroupBookingService;
+import com.example.demoj2ee.service.MomoService;
+import com.example.demoj2ee.util.ThymeleafHelper;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -21,6 +23,7 @@ public class GroupBookingController {
     @Autowired private GroupMemberRepository groupMemberRepository;
     @Autowired private GroupPaymentRepository groupPaymentRepository;
     @Autowired private BookingRepository bookingRepository;
+    @Autowired private MomoService momoService;
 
     // ============================================================
     // TRANG CHINH - TAO / THAM GIA PHONG
@@ -91,8 +94,12 @@ public class GroupBookingController {
         if (group.getStatus() == 3) return "redirect:/group?error=Phòng+đã+hết+hạn";
         if (group.getStatus() == 2) return "redirect:/group/" + roomCode + "/success";
 
-        List<GroupMember> members = groupBookingService.getMembers(group.getId());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
+        if (loggedInUser != null) {
+            groupBookingService.ensureLoggedInMember(group.getId(), loggedInUser);
+        }
+
+        List<GroupMember> members = groupBookingService.getMembers(group.getId());
 
         // Tim thanh vien hien tai
         GroupMember currentMember = null;
@@ -155,6 +162,7 @@ public class GroupBookingController {
     @GetMapping("/group/join")
     public String joinGroup(@RequestParam String roomCode,
                            @RequestParam(required = false) String email,
+                           HttpSession session,
                            RedirectAttributes ra) {
         GroupBooking group = groupBookingService.getGroupByRoomCode(roomCode);
         if (group == null) {
@@ -166,14 +174,26 @@ public class GroupBookingController {
             return "redirect:/group";
         }
 
-        if (email != null && !email.isEmpty()) {
-            Optional<GroupMember> member = groupMemberRepository.findByGroupBookingIdAndEmail(group.getId(), email);
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+        String effectiveEmail = (email != null && !email.isEmpty()) ? email : null;
+        if ((effectiveEmail == null || effectiveEmail.isEmpty()) && loggedInUser != null) {
+            effectiveEmail = loggedInUser.getEmail();
+        }
+
+        if (effectiveEmail != null && !effectiveEmail.isEmpty()) {
+            Optional<GroupMember> member = groupMemberRepository.findByGroupBookingIdAndEmail(group.getId(), effectiveEmail);
             if (member.isPresent()) {
                 if (member.get().getJoinStatus() == 0) {
                     member.get().setJoinStatus(1);
                     groupMemberRepository.save(member.get());
                 }
                 return "redirect:/group/" + roomCode + "?memberId=" + member.get().getId();
+            }
+            if (loggedInUser != null && effectiveEmail.equalsIgnoreCase(loggedInUser.getEmail())) {
+                GroupMember newMember = groupBookingService.ensureLoggedInMember(group.getId(), loggedInUser);
+                if (newMember != null) {
+                    return "redirect:/group/" + roomCode + "?memberId=" + newMember.getId();
+                }
             }
         }
         return "redirect:/group/" + roomCode;
@@ -319,13 +339,96 @@ public class GroupBookingController {
         List<GroupPayment> payments = groupPaymentRepository.findByGroupBookingId(group.getId());
         Map<String, Object> status = groupBookingService.getGroupStatus(group.getId());
 
+        // Tim currentMember
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+        GroupMember currentMember = null;
+        boolean isHost = false;
+        if (memberId != null) {
+            currentMember = groupMemberRepository.findById(memberId).orElse(null);
+        } else if (loggedInUser != null) {
+            currentMember = groupMemberRepository.findByGroupBookingIdAndEmail(group.getId(), loggedInUser.getEmail()).orElse(null);
+        }
+        if (currentMember == null) {
+            for (GroupMember m : members) {
+                if (m.isCreator()) {
+                    currentMember = m;
+                    break;
+                }
+            }
+        }
+        if (currentMember != null) {
+            isHost = currentMember.isCreator();
+        }
+
+        // Neu la host va chua chon mode thi hien thi tabs
+        // Neu la host da chon single thi tu dong show QR
+        // Neu la member (khong phai host) thi khong hien thi tabs
+        boolean showModeSelection = isHost && group.getPaymentMode() == 0;
+
+        // Tim payment cua currentMember (luon tim, bat chap paymentMode)
+        GroupPayment currentPayment = null;
+        if (currentMember != null && payments != null) {
+            for (GroupPayment p : payments) {
+                if (p.getMember() != null && p.getMember().getId().equals(currentMember.getId())) {
+                    currentPayment = p;
+                    break;
+                }
+            }
+        }
+
+        // Tinh toan truoc cac gia tri hien thi (tranh goi method trong Thymeleaf template)
+        String fmtCurrentAmount = currentPayment != null
+            ? formatCurrency(currentPayment.getAmount()) : "0đ";
+        Long cpId = currentPayment != null ? currentPayment.getId() : 0L;
+        Long cpAmount = currentPayment != null ? Math.round(currentPayment.getAmount()) : 0L;
+        String cpName = currentPayment != null ? escapeJs(currentPayment.getMember().getName()) : "";
+        String fmtFinalAmount = formatCurrency(group.getFinalAmount());
+
+        // Pre-compute payment display data (tranh T(...) trong th:each)
+        List<Map<String, Object>> paymentDisplayList = new ArrayList<>();
+        for (GroupPayment p : payments) {
+            Map<String, Object> pm = new HashMap<>();
+            pm.put("id", p.getId());
+            pm.put("amount", p.getAmount());
+            pm.put("fmtAmount", formatCurrency(p.getAmount()));
+            pm.put("memberName", p.getMember() != null ? p.getMember().getName() : "");
+            pm.put("memberEscaped", p.getMember() != null ? escapeJs(p.getMember().getName()) : "");
+            pm.put("roundedAmount", Math.round(p.getAmount()));
+            pm.put("status", p.getStatus());
+            pm.put("member", p.getMember());
+            paymentDisplayList.add(pm);
+        }
+
         model.addAttribute("group", group);
         model.addAttribute("members", members);
         model.addAttribute("payments", payments);
+        model.addAttribute("paymentDisplayList", paymentDisplayList);
         model.addAttribute("statusData", status);
         model.addAttribute("showtime", group.getShowtime());
+        model.addAttribute("currentMember", currentMember);
+        model.addAttribute("isHost", isHost);
+        model.addAttribute("showModeSelection", showModeSelection);
+        model.addAttribute("currentPayment", currentPayment);
+
+        // Cac gia tri da tinh toan san cho JS & hien thi
+        model.addAttribute("currentPaymentId", cpId);
+        model.addAttribute("currentPaymentAmount", cpAmount);
+        model.addAttribute("currentMemberName", cpName);
+        model.addAttribute("fmtCurrentAmount", fmtCurrentAmount);
+        model.addAttribute("fmtFinalAmount", fmtFinalAmount);
 
         return "group-payment";
+    }
+
+    // ===== Helper method cho format currency =====
+    private String formatCurrency(double amount) {
+        java.text.NumberFormat nf = java.text.NumberFormat.getNumberInstance(new java.util.Locale("vi", "VN"));
+        return nf.format(amount) + "đ";
+    }
+
+    private String escapeJs(String input) {
+        if (input == null) return "";
+        return input.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\r", "");
     }
 
     // ============================================================
@@ -407,6 +510,125 @@ public class GroupBookingController {
     }
 
     // ============================================================
+    // MOMO QR - Lay QR cho mot thanh vien
+    // ============================================================
+    @GetMapping("/group/{roomCode}/momo-qr")
+    @ResponseBody
+    public Map<String, Object> getMomoQr(@PathVariable String roomCode,
+                                          @RequestParam Long paymentId) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            GroupBooking group = groupBookingService.getGroupByRoomCode(roomCode);
+            if (group == null) throw new RuntimeException("Phòng không tồn tại");
+
+            GroupPayment payment = groupPaymentRepository.findById(paymentId).orElse(null);
+            if (payment == null) throw new RuntimeException("Payment not found");
+
+            String qrContent = momoService.buildQrContent(paymentId);
+            result.put("success", true);
+            result.put("qrContent", qrContent);
+            result.put("orderId", "GRP" + payment.getId() + System.currentTimeMillis());
+            result.put("amount", Math.round(payment.getAmount()));
+            result.put("memberName", payment.getMember().getName());
+            result.put("paymentId", paymentId);
+            result.put("mode", "split");
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("message", e.getMessage());
+        }
+        return result;
+    }
+
+    // ============================================================
+    // MOMO QR - Lay QR cho thanh toan mot nguoi (toan bo)
+    // ============================================================
+    @GetMapping("/group/{roomCode}/momo-qr-single")
+    @ResponseBody
+    public Map<String, Object> getMomoQrSingle(@PathVariable String roomCode) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            GroupBooking group = groupBookingService.getGroupByRoomCode(roomCode);
+            if (group == null) throw new RuntimeException("Phòng không tồn tại");
+
+            double amount = group.getFinalAmount();
+            String orderId = "GRP_SINGLE_" + System.currentTimeMillis();
+            String requestId = UUID.randomUUID().toString();
+            String qrContent = momoService.buildQrContentForSingle(
+                amount, orderId, requestId,
+                "Thanh toan ve nhom " + roomCode
+            );
+
+            result.put("success", true);
+            result.put("qrContent", qrContent);
+            result.put("orderId", orderId);
+            result.put("amount", Math.round(amount));
+            result.put("paymentId", "single");
+            result.put("mode", "single");
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("message", e.getMessage());
+        }
+        return result;
+    }
+
+    // ============================================================
+    // MOMO - Thanh toan mot nguoi (trai nghiem)
+    // ============================================================
+    @PostMapping("/group/{roomCode}/momo-pay-single")
+    public String momoPaySingle(@PathVariable String roomCode,
+                                 @RequestParam String customerName,
+                                 @RequestParam(required = false) String customerEmail,
+                                 @RequestParam(required = false) String customerPhone,
+                                 RedirectAttributes ra) {
+        try {
+            GroupBooking group = groupBookingService.getGroupByRoomCode(roomCode);
+            if (group == null) return "redirect:/group";
+
+            if (customerEmail == null || customerEmail.isEmpty()) customerEmail = "group@" + roomCode + ".pele";
+            if (customerPhone == null || customerPhone.isEmpty()) customerPhone = "0000000000";
+
+            Booking booking = groupBookingService.paySingle(group.getId(), customerName, customerEmail, customerPhone);
+            ra.addFlashAttribute("bookingId", booking.getId());
+            ra.addFlashAttribute("roomCode", roomCode);
+            return "redirect:/group/" + roomCode + "/success";
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+            return "redirect:/group/" + roomCode + "/payment";
+        }
+    }
+
+    // ============================================================
+    // MOMO - Xac nhan thanh toan thu cong (sau khi quet QR)
+    // ============================================================
+    @PostMapping("/group/{roomCode}/momo-confirm")
+    @ResponseBody
+    public Map<String, Object> momoConfirm(@PathVariable String roomCode,
+                                            @RequestParam Long paymentId) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            GroupBooking group = groupBookingService.getGroupByRoomCode(roomCode);
+            if (group == null) throw new RuntimeException("Phòng không tồn tại");
+
+            GroupPayment payment = momoService.confirmManual(paymentId);
+            Map<String, Object> status = groupBookingService.getGroupStatus(group.getId());
+
+            result.put("success", true);
+            result.put("status", status);
+
+            int confirmed = 0;
+            List<GroupPayment> payments = groupPaymentRepository.findByGroupBookingId(group.getId());
+            for (GroupPayment p : payments) {
+                if ("PAID".equals(p.getStatus())) confirmed++;
+            }
+            result.put("allPaid", confirmed == payments.size() && !payments.isEmpty());
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("message", e.getMessage());
+        }
+        return result;
+    }
+
+    // ============================================================
     // KIEM TRA TRANG THAI (AJAX POLLING)
     // ============================================================
 
@@ -419,7 +641,18 @@ public class GroupBookingController {
         Map<String, Object> status = groupBookingService.getGroupStatus(group.getId());
         List<GroupPayment> payments = groupPaymentRepository.findByGroupBookingId(group.getId());
 
-        status.put("payments", payments);
+        // Tra ve danh sach payments don gian cho JS
+        List<Map<String, Object>> simplePayments = new ArrayList<>();
+        for (GroupPayment p : payments) {
+            Map<String, Object> pm = new HashMap<>();
+            pm.put("id", p.getId());
+            pm.put("status", p.getStatus());
+            pm.put("amount", p.getAmount());
+            pm.put("memberName", p.getMember() != null ? p.getMember().getName() : "");
+            simplePayments.add(pm);
+        }
+
+        status.put("payments", simplePayments);
         int confirmed = 0;
         Object cc = status.get("confirmedCount");
         if (cc instanceof Number) {
