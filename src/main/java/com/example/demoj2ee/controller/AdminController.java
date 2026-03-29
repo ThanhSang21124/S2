@@ -12,7 +12,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin")
@@ -43,73 +48,60 @@ public class AdminController {
 
     private boolean isAdmin(HttpSession session) {
         User user = (User) session.getAttribute("loggedInUser");
-        return user != null && "ADMIN".equals(user.getRole());
+        return user != null && "ADMIN".equalsIgnoreCase(user.getRole());
     }
 
     private boolean isLoggedIn(HttpSession session) {
         return session.getAttribute("loggedInUser") != null;
     }
 
-    // ================== TRANG CHÍNH ADMIN ==================
+    // ================== TRANG CHÍNH ADMIN / TỔNG QUAN HỆ THỐNG ==================
 
     @GetMapping
     public String adminDashboard(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
 
-        List<Booking> allBookings = bookingRepository.findAll();
-        List<Movie> movies = movieRepository.findAll();
+        LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
+        LocalDateTime startOfTomorrow = startOfToday.plusDays(1);
 
-        List<Booking> recentBookings = allBookings.stream()
-                .sorted((a, b) -> b.getBookingTime().compareTo(a.getBookingTime()))
+        long totalMovies = movieRepository.count();
+        long totalBookings = bookingRepository.count();
+        long totalUsers = userRepository.count();
+
+        double todayRevenue = Optional.ofNullable(
+                bookingRepository.sumRevenueBetween(startOfToday, startOfTomorrow)
+        ).orElse(0.0);
+
+        double totalRevenue = Optional.ofNullable(
+                bookingRepository.sumTotalRevenue()
+        ).orElse(0.0);
+
+        long successBookings = bookingRepository.countByStatusIgnoreCase("SUCCESS");
+        long pendingBookings = bookingRepository.countByStatusIgnoreCase("PENDING");
+        long cancelledBookings = bookingRepository.countByStatusIgnoreCase("CANCELLED");
+
+        List<Booking> recentBookings = bookingRepository.findAllWithDetailsOrderByBookingTimeDesc()
+                .stream()
+                .limit(10)
                 .toList();
 
-        double todayRevenue = allBookings.stream()
-                .filter(b -> b.getBookingTime() != null && b.getBookingTime().toLocalDate().equals(LocalDate.now()))
-                .mapToDouble(Booking::getTotalAmount)
-                .sum();
+        String topMovieTitle = bookingRepository.findTopBookedMovies()
+                .stream()
+                .findFirst()
+                .map(row -> row[0] != null ? row[0].toString() : "Chưa có dữ liệu")
+                .orElse("Chưa có dữ liệu");
 
-        double totalRevenue = allBookings.stream()
-                .mapToDouble(Booking::getTotalAmount)
-                .sum();
-
-        long successBookings = allBookings.stream()
-                .filter(b -> "SUCCESS".equalsIgnoreCase(b.getStatus()))
-                .count();
-
-        long pendingBookings = allBookings.stream()
-                .filter(b -> "PENDING".equalsIgnoreCase(b.getStatus()))
-                .count();
-
-        long cancelledBookings = allBookings.stream()
-                .filter(b -> "CANCELLED".equalsIgnoreCase(b.getStatus()))
-                .count();
-
-        String topMovieTitle = "Chưa có dữ liệu";
-        Map<String, Long> movieStats = allBookings.stream()
-                .filter(b -> b.getShowtime() != null && b.getShowtime().getMovie() != null)
-                .collect(java.util.stream.Collectors.groupingBy(
-                        b -> b.getShowtime().getMovie().getTitle(),
-                        java.util.stream.Collectors.counting()
-                ));
-
-        if (!movieStats.isEmpty()) {
-            topMovieTitle = movieStats.entrySet().stream()
-                    .max(Map.Entry.comparingByValue())
-                    .map(Map.Entry::getKey)
-                    .orElse("Chưa có dữ liệu");
-        }
-
-        model.addAttribute("totalBookings", bookingRepository.count());
-        model.addAttribute("totalMovies", movies.size());
-        model.addAttribute("totalUsers", userRepository.count());
+        model.addAttribute("totalMovies", totalMovies);
+        model.addAttribute("totalBookings", totalBookings);
+        model.addAttribute("totalUsers", totalUsers);
         model.addAttribute("todayRevenue", todayRevenue);
         model.addAttribute("totalRevenue", totalRevenue);
         model.addAttribute("successBookings", successBookings);
         model.addAttribute("pendingBookings", pendingBookings);
         model.addAttribute("cancelledBookings", cancelledBookings);
         model.addAttribute("topMovieTitle", topMovieTitle);
-        model.addAttribute("recentBookings", recentBookings.stream().limit(10).toList());
+        model.addAttribute("recentBookings", recentBookings);
 
         return "admin/dashboard";
     }
@@ -135,25 +127,39 @@ public class AdminController {
     @PostMapping("/movies/save")
     public String saveMovie(@RequestParam(required = false) Long id,
                             @RequestParam String title,
-                            @RequestParam String description,
-                            @RequestParam String director,
-                            @RequestParam String cast,
-                            @RequestParam int duration,
-                            @RequestParam String releaseDate,
-                            @RequestParam String posterUrl,
-                            @RequestParam String genre,
-                            @RequestParam String trailerUrl,
+                            @RequestParam(required = false) String description,
+                            @RequestParam(required = false) String director,
+                            @RequestParam(required = false) String cast,
+                            @RequestParam(required = false) Integer duration,
+                            @RequestParam(required = false) String releaseDate,
+                            @RequestParam(required = false) String posterUrl,
+                            @RequestParam(required = false) String genre,
+                            @RequestParam(required = false) String trailerUrl,
+                            HttpSession session,
                             RedirectAttributes ra) {
-        Movie movie = (id != null) ? movieRepository.findById(id).orElse(new Movie()) : new Movie();
+        if (!isLoggedIn(session)) return "redirect:/login";
+        if (!isAdmin(session)) return "redirect:/";
+
+        Movie movie = (id != null)
+                ? movieRepository.findById(id).orElse(new Movie())
+                : new Movie();
+
         movie.setTitle(title);
         movie.setDescription(description);
         movie.setDirector(director);
         movie.setCast(cast);
         movie.setDuration(duration);
-        movie.setReleaseDate(LocalDate.parse(releaseDate));
+
+        if (releaseDate != null && !releaseDate.isBlank()) {
+            movie.setReleaseDate(LocalDate.parse(releaseDate));
+        } else {
+            movie.setReleaseDate(null);
+        }
+
         movie.setPosterUrl(posterUrl);
         movie.setGenre(genre);
         movie.setTrailerUrl(trailerUrl);
+
         movieRepository.save(movie);
         ra.addFlashAttribute("success", "Lưu phim thành công!");
         return "redirect:/admin/movies";
@@ -189,25 +195,43 @@ public class AdminController {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
 
-        List<Booking> bookings = bookingRepository.findAll();
+        List<Booking> bookings = bookingRepository.findAllWithDetailsOrderByBookingTimeDesc();
 
         if (search != null && !search.trim().isEmpty()) {
+            String keyword = search.trim().toLowerCase();
             bookings = bookings.stream()
-                    .filter(b -> (b.getCustomerName() != null && b.getCustomerName().toLowerCase().contains(search.toLowerCase())) ||
-                            (b.getCustomerEmail() != null && b.getCustomerEmail().toLowerCase().contains(search.toLowerCase())))
+                    .filter(b ->
+                            (b.getCustomerName() != null && b.getCustomerName().toLowerCase().contains(keyword)) ||
+                                    (b.getCustomerEmail() != null && b.getCustomerEmail().toLowerCase().contains(keyword))
+                    )
                     .toList();
         }
-        if (status != null && !status.isEmpty() && !status.equals("all")) {
-            bookings = bookings.stream().filter(b -> status.equals(b.getStatus())).toList();
-        }
-        if (date != null && !date.isEmpty()) {
-            LocalDate searchDate = LocalDate.parse(date);
-            bookings = bookings.stream().filter(b -> b.getBookingTime().toLocalDate().equals(searchDate)).toList();
+
+        if (status != null && !status.isBlank() && !status.equalsIgnoreCase("all")) {
+            String normalizedStatus = status.trim().toUpperCase();
+            bookings = bookings.stream()
+                    .filter(b -> normalizedStatus.equals(
+                            b.getStatus() != null ? b.getStatus().trim().toUpperCase() : ""
+                    ))
+                    .toList();
         }
 
-        double totalRevenue = bookingRepository.findAll().stream().mapToDouble(Booking::getTotalAmount).sum();
+        if (date != null && !date.isBlank()) {
+            LocalDate searchDate = LocalDate.parse(date);
+            bookings = bookings.stream()
+                    .filter(b -> b.getBookingTime() != null && b.getBookingTime().toLocalDate().equals(searchDate))
+                    .toList();
+        }
+
+        bookings = bookings.stream()
+                .sorted(Comparator.comparing(
+                        Booking::getBookingTime,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                ).reversed())
+                .toList();
+
+        double totalRevenue = Optional.ofNullable(bookingRepository.sumTotalRevenue()).orElse(0.0);
         double filteredRevenue = bookings.stream().mapToDouble(Booking::getTotalAmount).sum();
-        bookings = bookings.stream().sorted((a, b) -> b.getBookingTime().compareTo(a.getBookingTime())).toList();
 
         model.addAttribute("bookings", bookings);
         model.addAttribute("totalRevenue", totalRevenue);
@@ -220,10 +244,13 @@ public class AdminController {
     }
 
     @PostMapping("/bookings/update-status")
-    public String updateBookingStatus(@RequestParam Long id, @RequestParam String status,
-                                      HttpSession session, RedirectAttributes ra) {
+    public String updateBookingStatus(@RequestParam Long id,
+                                      @RequestParam String status,
+                                      HttpSession session,
+                                      RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         Booking booking = bookingRepository.findById(id).orElse(null);
         if (booking != null) {
             booking.setStatus(status);
@@ -237,8 +264,10 @@ public class AdminController {
     public String bookingDetail(@PathVariable Long id, HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         Booking booking = bookingRepository.findById(id).orElse(null);
         if (booking == null) return "redirect:/admin/bookings";
+
         model.addAttribute("booking", booking);
         return "admin/booking-detail";
     }
@@ -249,8 +278,10 @@ public class AdminController {
     public String manageShowtimes(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         List<Room> rooms = roomRepository.findAll();
         if (rooms == null) rooms = new ArrayList<>();
+
         model.addAttribute("showtimes", showtimeRepository.findAll());
         model.addAttribute("movies", movieRepository.findAll());
         model.addAttribute("rooms", rooms);
@@ -268,21 +299,30 @@ public class AdminController {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
 
-        Showtime showtime = (id != null) ? showtimeRepository.findById(id).orElse(new Showtime()) : new Showtime();
+        Showtime showtime = (id != null)
+                ? showtimeRepository.findById(id).orElse(new Showtime())
+                : new Showtime();
+
         Movie movie = movieRepository.findById(movieId).orElse(null);
         Room room = roomRepository.findById(roomId).orElse(null);
 
         if (movie != null && room != null) {
             showtime.setMovie(movie);
             showtime.setRoom(room);
-            showtime.setStartTime(LocalDateTime.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")));
+            showtime.setStartTime(
+                    LocalDateTime.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"))
+            );
             showtime.setPrice(price);
             showtimeRepository.save(showtime);
             ra.addFlashAttribute("success", "Lưu suất chiếu thành công!");
         } else {
-            if (room == null) ra.addFlashAttribute("error", "Vui lòng chọn phòng chiếu hợp lệ.");
-            else if (movie == null) ra.addFlashAttribute("error", "Vui lòng chọn phim hợp lệ.");
+            if (room == null) {
+                ra.addFlashAttribute("error", "Vui lòng chọn phòng chiếu hợp lệ.");
+            } else {
+                ra.addFlashAttribute("error", "Vui lòng chọn phim hợp lệ.");
+            }
         }
+
         return "redirect:/admin/showtimes";
     }
 
@@ -353,8 +393,10 @@ public class AdminController {
     public String groupBookingDetail(@PathVariable Long id, HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         GroupBooking booking = groupBookingRepository.findById(id).orElse(null);
         if (booking == null) return "redirect:/admin/group-bookings";
+
         List<GroupMember> members = groupMemberRepository.findByGroupBookingIdOrderById(id);
         model.addAttribute("booking", booking);
         model.addAttribute("members", members);
@@ -362,10 +404,13 @@ public class AdminController {
     }
 
     @PostMapping("/group-bookings/update-status")
-    public String updateGroupBookingStatus(@RequestParam Long id, @RequestParam String status,
-                                           HttpSession session, RedirectAttributes ra) {
+    public String updateGroupBookingStatus(@RequestParam Long id,
+                                           @RequestParam String status,
+                                           HttpSession session,
+                                           RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         GroupBooking booking = groupBookingRepository.findById(id).orElse(null);
         if (booking != null) {
             int statusInt = switch (status) {
@@ -378,21 +423,24 @@ public class AdminController {
             groupBookingRepository.save(booking);
             ra.addFlashAttribute("success", "Cập nhật trạng thái thành công!");
         }
+
         return "redirect:/admin/group-bookings";
     }
 
-    // ================== QUẢN LÝ TIN TỨC (NEWS) ==================
+    // ================== QUẢN LÝ TIN TỨC ==================
 
     @GetMapping("/news")
     public String manageNews(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         model.addAttribute("newsList", newsRepository.findAll().stream()
                 .sorted((a, b) -> {
                     LocalDateTime ta = a.getPublishedAt() != null ? a.getPublishedAt() : LocalDateTime.MIN;
                     LocalDateTime tb = b.getPublishedAt() != null ? b.getPublishedAt() : LocalDateTime.MIN;
                     return tb.compareTo(ta);
                 }).toList());
+
         return "admin/quan-ly-tin-tuc";
     }
 
@@ -408,10 +456,10 @@ public class AdminController {
     public String saveNews(@RequestParam(required = false) Long id,
                            @RequestParam String title,
                            @RequestParam String content,
-                           @RequestParam String excerpt,
-                           @RequestParam String imageUrl,
-                           @RequestParam String category,
-                           @RequestParam String author,
+                           @RequestParam(required = false) String excerpt,
+                           @RequestParam(required = false) String imageUrl,
+                           @RequestParam(required = false) String category,
+                           @RequestParam(required = false) String author,
                            HttpSession session,
                            RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
@@ -425,7 +473,11 @@ public class AdminController {
         news.setCategory(category);
         news.setAuthor(author);
         news.setActive(true);
-        if (news.getPublishedAt() == null) news.setPublishedAt(LocalDateTime.now());
+
+        if (news.getPublishedAt() == null) {
+            news.setPublishedAt(LocalDateTime.now());
+        }
+
         newsRepository.save(news);
         ra.addFlashAttribute("success", "Lưu tin tức thành công!");
         return "redirect:/admin/news";
@@ -435,8 +487,10 @@ public class AdminController {
     public String editNewsForm(@PathVariable Long id, HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         News news = newsRepository.findById(id).orElse(null);
         if (news == null) return "redirect:/admin/news";
+
         model.addAttribute("newsItem", news);
         return "admin/news-form";
     }
@@ -445,23 +499,27 @@ public class AdminController {
     public String deleteNews(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         newsRepository.deleteById(id);
         ra.addFlashAttribute("success", "Xóa tin tức thành công!");
         return "redirect:/admin/news";
     }
 
-    // ================== QUẢN LÝ KHUYẾN MÃI (PROMOTIONS) ==================
+    // ================== QUẢN LÝ KHUYẾN MÃI ==================
 
     @GetMapping("/promotions")
     public String managePromotions(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         List<Promotion> promos = promotionRepository.findAll().stream()
                 .sorted((a, b) -> {
                     LocalDateTime ta = a.getCreatedAt() != null ? a.getCreatedAt() : LocalDateTime.MIN;
                     LocalDateTime tb = b.getCreatedAt() != null ? b.getCreatedAt() : LocalDateTime.MIN;
                     return tb.compareTo(ta);
-                }).toList();
+                })
+                .toList();
+
         model.addAttribute("promotions", promos);
         model.addAttribute("showtimes", showtimeRepository.findAll());
         return "admin/quan-ly-khuyen-mai";
@@ -471,6 +529,7 @@ public class AdminController {
     public String addPromotionForm(HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         model.addAttribute("promotion", new Promotion());
         model.addAttribute("showtimes", showtimeRepository.findAll());
         return "admin/promotion-form";
@@ -480,19 +539,20 @@ public class AdminController {
     public String savePromotion(@RequestParam(required = false) Long id,
                                 @RequestParam String code,
                                 @RequestParam String title,
-                                @RequestParam String description,
+                                @RequestParam(required = false) String description,
                                 @RequestParam(defaultValue = "0") double discountAmount,
                                 @RequestParam(defaultValue = "0") int discountPercent,
-                                @RequestParam String expiresAt,
+                                @RequestParam(required = false) String expiresAt,
                                 @RequestParam(required = false) Long showtimeId,
                                 HttpSession session,
                                 RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
 
-        Promotion promo = (id != null) ? promotionRepository.findById(id).orElse(new Promotion()) : new Promotion();
+        Promotion promo = (id != null)
+                ? promotionRepository.findById(id).orElse(new Promotion())
+                : new Promotion();
 
-        // Kiểm tra trùng mã (cho phép cập nhật nếu cùng 1 record)
         if (promo.getId() == null) {
             Optional<Promotion> existing = promotionRepository.findByCode(code.trim().toUpperCase());
             if (existing.isPresent()) {
@@ -507,16 +567,19 @@ public class AdminController {
         promo.setDiscountAmount(discountAmount);
         promo.setDiscountPercent(discountPercent);
         promo.setActive(true);
+
         if (expiresAt != null && !expiresAt.isEmpty()) {
             promo.setExpiresAt(LocalDateTime.parse(expiresAt + "T23:59:59"));
         } else {
             promo.setExpiresAt(null);
         }
+
         if (showtimeId != null) {
             promo.setShowtime(showtimeRepository.findById(showtimeId).orElse(null));
         } else {
             promo.setShowtime(null);
         }
+
         promotionRepository.save(promo);
         ra.addFlashAttribute("success", "Lưu khuyến mãi thành công!");
         return "redirect:/admin/promotions";
@@ -526,8 +589,10 @@ public class AdminController {
     public String editPromotionForm(@PathVariable Long id, HttpSession session, Model model) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         Promotion promo = promotionRepository.findById(id).orElse(null);
         if (promo == null) return "redirect:/admin/promotions";
+
         model.addAttribute("promotion", promo);
         model.addAttribute("showtimes", showtimeRepository.findAll());
         return "admin/promotion-form";
@@ -537,10 +602,12 @@ public class AdminController {
     public String deletePromotion(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         if (!isLoggedIn(session)) return "redirect:/login";
         if (!isAdmin(session)) return "redirect:/";
+
         promotionRepository.deleteById(id);
         ra.addFlashAttribute("success", "Xóa khuyến mãi thành công!");
         return "redirect:/admin/promotions";
     }
+
     // ================== QUẢN LÝ NGƯỜI DÙNG ==================
 
     @GetMapping("/users")
@@ -551,7 +618,6 @@ public class AdminController {
         if (!isAdmin(session)) return "redirect:/";
 
         List<User> users;
-
         if (keyword != null && !keyword.trim().isEmpty()) {
             users = userRepository
                     .findByUsernameContainingIgnoreCaseOrFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
@@ -585,7 +651,6 @@ public class AdminController {
             return "redirect:/admin/users";
         }
 
-        // Không cho admin tự khóa chính mình
         if (currentUser != null && currentUser.getId().equals(user.getId())) {
             ra.addFlashAttribute("error", "Bạn không thể tự khóa tài khoản của chính mình!");
             return "redirect:/admin/users";
@@ -614,7 +679,6 @@ public class AdminController {
             return "redirect:/admin/users";
         }
 
-        // Không cho admin tự đổi role của chính mình
         if (currentUser != null && currentUser.getId().equals(user.getId())) {
             ra.addFlashAttribute("error", "Bạn không thể tự đổi quyền của chính mình!");
             return "redirect:/admin/users";
@@ -646,7 +710,6 @@ public class AdminController {
             return "redirect:/admin/users";
         }
 
-        // Không cho admin tự xóa chính mình
         if (currentUser != null && currentUser.getId().equals(user.getId())) {
             ra.addFlashAttribute("error", "Bạn không thể tự xóa tài khoản của chính mình!");
             return "redirect:/admin/users";
@@ -656,6 +719,7 @@ public class AdminController {
         ra.addFlashAttribute("success", "Xóa người dùng thành công!");
         return "redirect:/admin/users";
     }
+
     // ================== QUẢN LÝ KHIẾU NẠI VÉ ==================
 
     @GetMapping("/disputes")
@@ -666,7 +730,6 @@ public class AdminController {
         if (!isAdmin(session)) return "redirect:/";
 
         List<TicketDispute> disputes;
-
         if (status != null && !status.isEmpty() && !status.equals("all")) {
             disputes = ticketDisputeRepository.findByStatusOrderByCreatedAtDesc(status);
         } else {

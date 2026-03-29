@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="footer">
+  <style>
+    .pele-footer {
+      background: linear-gradient(180deg, #0b0c10 0%, #120406 55%, #0b0c10 100%);
+      border-top: 2px solid rgba(229, 9, 20, 0.45);
+      margin-top: 70px;
+      color: #e8e8ea;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .pele-footer a {
+      color: #cfcfd4;
+      text-decoration: none;
+      transition: 0.25s ease;
+    }
+
+    .pele-footer a:hover {
+      color: #ffffff;
+    }
+
+    .pele-footer-top {
+      padding: 26px 0 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .pele-brand-tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .pele-brand-tech li {
+      list-style: none;
+    }
+
+    .pele-brand-tech a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .pele-brand-tech a:hover {
+      background: rgba(229, 9, 20, 0.14);
+      border-color: rgba(229, 9, 20, 0.35);
+      box-shadow: 0 0 16px rgba(229, 9, 20, 0.2);
+    }
+
+    .pele-footer-middle {
+      padding: 42px 0 26px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .pele-footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 1fr 1.2fr;
+      gap: 30px;
+    }
+
+    .pele-footer-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 16px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .pele-footer-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 42px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E50914, #ff7b7b);
+    }
+
+    .pele-footer-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .pele-footer-list li {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: #c8c8cd;
+    }
+
+    .pele-footer-list li a {
+      color: #c8c8cd;
+    }
+
+    .pele-footer-list li a:hover {
+      color: #fff;
+      padding-left: 4px;
+    }
+
+    .pele-socials {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pele-socials a {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 1rem;
+    }
+
+    .pele-socials a:hover {
+      background: #E50914;
+      border-color: #E50914;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .pele-footer-note {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: #c9c9cf;
+    }
+
+    .pele-footer-bottom {
+      padding: 26px 0 36px;
+    }
+
+    .pele-footer-bottom-wrap {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pele-footer-logo {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 12px rgba(229, 9, 20, 0.25));
+    }
+
+    .pele-company-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .pele-company-text p {
+      margin-bottom: 8px;
+      color: #c9c9cf;
+      line-height: 1.7;
+      font-size: 0.9rem;
+    }
+
+    .pele-company-text strong {
+      color: #fff;
+    }
+
+    .pele-copy {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: #9c9ca4;
+    }
+
+    @media (max-width: 991px) {
+      .pele-footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .pele-footer-bottom-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .pele-footer-logo {
+        width: 88px;
+        height: 88px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .pele-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .pele-brand-tech {
+        justify-content: flex-start;
+      }
+
+      .pele-brand-tech a {
+        min-width: unset;
+        width: auto;
+        padding: 9px 14px;
+        font-size: 0.78rem;
+      }
+
+      .pele-footer-top,
+      .pele-footer-middle,
+      .pele-footer-bottom {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
+
+  <footer class="pele-footer">
+    <div class="pele-footer-top">
+      <div class="container">
+        <ul class="pele-brand-tech">
+          <li><a href="#"><i class="fa-solid fa-film me-2"></i>4DX</a></li>
+          <li><a href="#"><i class="fa-solid fa-video me-2"></i>IMAX</a></li>
+          <li><a href="#"><i class="fa-solid fa-star me-2"></i>Premium</a></li>
+          <li><a href="#"><i class="fa-solid fa-couch me-2"></i>Sweet Box</a></li>
+          <li><a href="#"><i class="fa-solid fa-gem me-2"></i>Gold Class</a></li>
+          <li><a href="#"><i class="fa-solid fa-tv me-2"></i>ScreenX</a></li>
+          <li><a href="#"><i class="fa-solid fa-mug-hot me-2"></i>Cinema Lounge</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pele-footer-middle">
+      <div class="container">
+        <div class="pele-footer-grid">
+          <div>
+            <h3 class="pele-footer-title">PeLe Cinema</h3>
+            <ul class="pele-footer-list">
+              <li><a href="#">Giới Thiệu</a></li>
+              <li><a href="#">Tiện Ích Online</a></li>
+              <li><a href="#">Thẻ Quà Tặng</a></li>
+              <li><a href="#">Tuyển Dụng</a></li>
+              <li><a href="#">Liên Hệ Quảng Cáo</a></li>
+              <li><a href="#">Dành Cho Đối Tác</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="pele-footer-title">Điều Khoản Sử Dụng</h3>
+            <ul class="pele-footer-list">
+              <li><a href="#">Điều Khoản Chung</a></li>
+              <li><a href="#">Điều Khoản Giao Dịch</a></li>
+              <li><a href="#">Chính Sách Thanh Toán</a></li>
+              <li><a href="#">Chính Sách Bảo Mật</a></li>
+              <li><a href="#">Quy Định Tại Rạp</a></li>
+              <li><a href="#">Câu Hỏi Thường Gặp</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="pele-footer-title">Kết Nối Với Chúng Tôi</h3>
+            <div class="pele-socials">
+              <a href="#" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+              <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" title="Zalo"><i class="fa-solid fa-comment"></i></a>
+            </div>
+            <div class="pele-footer-note">
+              Theo dõi PeLe Cinema để cập nhật phim mới, ưu đãi hấp dẫn và lịch chiếu nhanh nhất.
+            </div>
+          </div>
+
+          <div>
+            <h3 class="pele-footer-title">Chăm Sóc Khách Hàng</h3>
+            <div class="pele-footer-note">
+              Hotline: <strong>1900 6017</strong><br>
+              Giờ làm việc: 8:00 - 22:00<br>
+              Tất cả các ngày, kể cả Lễ Tết<br>
+              Email hỗ trợ:
+              <a href="mailto:hotro@pelecinema.vn">hotro@pelecinema.vn</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pele-footer-bottom">
+      <div class="container">
+        <div class="pele-footer-bottom-wrap">
+          <div>
+            <img th:src="@{/images/logo.png}" src="/images/logo.png" alt="PeLe Cinema" class="pele-footer-logo">
+          </div>
+
+          <div class="pele-company-text">
+            <div class="pele-company-name">CÔNG TY TNHH PELE CINEMA VIỆT NAM</div>
+            <p>Giấy chứng nhận đăng ký doanh nghiệp: 0303675393 - đăng ký lần đầu ngày 31/07/2008.</p>
+            <p><strong>Địa chỉ:</strong> Lầu 2, số 7/28, đường Thành Thái, Phường 14, Quận 10, TP. Hồ Chí Minh, Việt Nam.</p>
+            <p><strong>Hotline:</strong> 1900 6017</p>
+            <p class="pele-copy">COPYRIGHT 2026 PELE CINEMA VIETNAM CO., LTD. ALL RIGHTS RESERVED.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</th:block>
+
+</body>
+</html>

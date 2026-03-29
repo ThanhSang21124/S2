@@ -2,28 +2,119 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>PELE Cinema - Quản Trị</title>
+    <title>PELE Cinema - Tổng Quan Hệ Thống</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #E50914; --bg-dark: #0b0c10; --bg-card: #1f2833; --text-light: #c5c6c7; }
-        body { background-color: var(--bg-dark); color: #fff; font-family: 'Montserrat', sans-serif; padding-top: 70px; }
-        .navbar { background: rgba(0,0,0,0.9) !important; border-bottom: 2px solid var(--primary); }
-        .sidebar { background: #0d0e12; min-height: 100vh; border-right: 1px solid rgba(255,255,255,0.05); }
-        .nav-link.admin-nav { color: #aaa; padding: 14px 20px; transition: 0.3s; border-left: 3px solid transparent; }
-        .nav-link.admin-nav:hover, .nav-link.admin-nav.active { background: rgba(229,9,20,0.1); color: var(--primary); border-left-color: var(--primary); }
-        .card-stat { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 25px; transition: 0.3s; }
-        .card-stat:hover { border-color: var(--primary); transform: translateY(-3px); }
-        .stat-icon { width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-        .stat-value { font-size: 2rem; font-weight: 800; }
-        .table-dark-custom { background: rgba(255,255,255,0.03); border-radius: 12px; overflow: hidden; }
-        .table-dark-custom thead { background: rgba(229,9,20,0.3); }
-        .table-dark-custom td, .table-dark-custom th { border: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
-        .badge-success { background-color: #198754; }
-        .badge-warning { background-color: #ffc107; color: #000; }
-        .badge-danger { background-color: #dc3545; }
-        .badge-info { background-color: #0dcaf0; }
+        :root {
+            --primary: #E50914;
+            --bg-dark: #0b0c10;
+            --bg-card: #1f2833;
+            --text-light: #c5c6c7;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            padding-top: 70px;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.9) !important;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .sidebar {
+            background: #0d0e12;
+            min-height: 100vh;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.admin-nav {
+            color: #aaa;
+            padding: 14px 20px;
+            transition: 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link.admin-nav:hover,
+        .nav-link.admin-nav.active {
+            background: rgba(229, 9, 20, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .card-stat {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .card-stat:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .table-dark-custom {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-dark-custom thead {
+            background: rgba(229, 9, 20, 0.3);
+        }
+
+        .table-dark-custom td,
+        .table-dark-custom th {
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        .badge-success {
+            background-color: #198754;
+        }
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .badge-danger {
+            background-color: #dc3545;
+        }
+
+        .badge-info {
+            background-color: #0dcaf0;
+            color: #000;
+        }
+
+        .page-subtitle {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-top: -8px;
+            margin-bottom: 24px;
+        }
     </style>
 </head>
 <body>
@@ -31,12 +122,22 @@
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="/">
-            <span style="color:#fff">PELE</span> <span style="color:var(--primary)">CINEMA</span>
-            <span class="badge bg-danger ms-2"><i class="fa-solid fa-shield-halved me-1"></i>ADMIN</span>
+            <span style="color:#fff">PELE</span>
+            <span style="color:var(--primary)">CINEMA</span>
+            <span class="badge bg-danger ms-2">
+                <i class="fa-solid fa-shield-halved me-1"></i>ADMIN
+            </span>
         </a>
+
         <div class="d-flex align-items-center">
-            <span class="text-secondary me-3"><i class="fa-solid fa-user-shield me-2"></i>Xin chào, <strong class="text-warning" th:text="${session.loggedInUser.fullName}">Admin</strong></span>
-            <a href="/logout" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất</a>
+            <span class="text-secondary me-3">
+                <i class="fa-solid fa-user-shield me-2"></i>
+                Xin chào,
+                <strong class="text-warning" th:text="${session.loggedInUser.fullName}">Admin</strong>
+            </span>
+            <a href="/logout" class="btn btn-outline-danger btn-sm">
+                <i class="fa-solid fa-right-from-bracket me-1"></i>Đăng Xuất
+            </a>
         </div>
     </div>
 </nav>
@@ -44,33 +145,61 @@
 <div class="container-fluid">
     <div class="row">
 
-        <!-- Sidebar -->
         <div class="col-md-2 sidebar p-0">
             <div class="p-3 border-bottom border-secondary">
-                <h6 class="text-uppercase text-secondary mb-0"><i class="fa-solid fa-gear me-2"></i>QUẢN TRỊ</h6>
+                <h6 class="text-uppercase text-secondary mb-0">
+                    <i class="fa-solid fa-gear me-2"></i>QUẢN TRỊ
+                </h6>
             </div>
+
             <nav class="nav flex-column p-0">
-                <a href="/admin" class="nav-link admin-nav active"><i class="fa-solid fa-chart-line me-3"></i>Tổng Quan</a>
-                <a href="/admin/movies" class="nav-link admin-nav"><i class="fa-solid fa-film me-3"></i>Quản Lý Phim</a>
-                <a href="/admin/showtimes" class="nav-link admin-nav"><i class="fa-solid fa-clock me-3"></i>Suất Chiếu</a>
-                <a href="/admin/bookings" class="nav-link admin-nav"><i class="fa-solid fa-receipt me-3"></i>Quản Lý Hoá Đơn</a>
-                <a href="/admin/users" class="nav-link admin-nav"><i class="fa-solid fa-users me-3"></i>Người Dùng</a>
-                <a href="/admin/disputes" class="nav-link admin-nav"><i class="fa-solid fa-circle-exclamation me-3"></i>Khiếu Nại Vé</a>
-                <a href="/admin/news" class="nav-link admin-nav"><i class="fa-solid fa-newspaper me-3"></i>Tin Tức</a>
-                <a href="/admin/promotions" class="nav-link admin-nav"><i class="fa-solid fa-tags me-3"></i>Khuyến Mãi</a>
-                <a href="/" class="nav-link admin-nav"><i class="fa-solid fa-house me-3"></i>Về Trang Chính</a>
+                <a href="/admin" class="nav-link admin-nav active">
+                    <i class="fa-solid fa-chart-line me-3"></i>Tổng Quan Hệ Thống
+                </a>
+                <a href="/admin/movies" class="nav-link admin-nav">
+                    <i class="fa-solid fa-film me-3"></i>Quản Lý Phim
+                </a>
+                <a href="/admin/showtimes" class="nav-link admin-nav">
+                    <i class="fa-solid fa-clock me-3"></i>Quản Lý Suất Chiếu
+                </a>
+                <a href="/admin/bookings" class="nav-link admin-nav">
+                    <i class="fa-solid fa-receipt me-3"></i>Quản Lý Hoá Đơn
+                </a>
+                <a href="/admin/group-bookings" class="nav-link admin-nav">
+                    <i class="fa-solid fa-people-group me-3"></i>Quản Lý Đặt Vé Nhóm
+                </a>
+                <a href="/admin/users" class="nav-link admin-nav">
+                    <i class="fa-solid fa-users me-3"></i>Quản Lý Người Dùng
+                </a>
+                <a href="/admin/disputes" class="nav-link admin-nav">
+                    <i class="fa-solid fa-circle-exclamation me-3"></i>Quản Lý Khiếu Nại
+                </a>
+                <a href="/admin/news" class="nav-link admin-nav">
+                    <i class="fa-solid fa-newspaper me-3"></i>Quản Lý Tin Tức
+                </a>
+                <a href="/admin/promotions" class="nav-link admin-nav">
+                    <i class="fa-solid fa-tags me-3"></i>Quản Lý Khuyến Mãi
+                </a>
+                <a href="/" class="nav-link admin-nav">
+                    <i class="fa-solid fa-house me-3"></i>Về Trang Chính
+                </a>
             </nav>
         </div>
 
-        <!-- Content -->
         <div class="col-md-10 p-4">
-            <h4 class="fw-bold mb-4"><i class="fa-solid fa-chart-line text-danger me-2"></i>Tổng Quan Hệ Thống</h4>
-
-            <div th:if="${success != null}" class="alert alert-success bg-transparent border-success text-success mb-4">
-                <i class="fa-solid fa-check-circle me-2"></i><span th:text="${success}"></span>
+            <h4 class="fw-bold mb-2">
+                <i class="fa-solid fa-chart-line text-danger me-2"></i>Tổng Quan Hệ Thống
+            </h4>
+            <div class="page-subtitle">
+                Trang thống kê / báo cáo tổng hợp của khu vực quản trị
             </div>
 
-            <!-- Stat Cards -->
+            <div th:if="${success != null}" class="alert alert-success bg-transparent border-success text-success mb-4">
+                <i class="fa-solid fa-check-circle me-2"></i>
+                <span th:text="${success}"></span>
+            </div>
+
+            <!-- Hàng 1 -->
             <div class="row g-4 mb-4">
                 <div class="col-md-3">
                     <div class="card-stat">
@@ -79,10 +208,13 @@
                                 <p class="text-secondary mb-1 small text-uppercase fw-bold">Tổng Phim</p>
                                 <div class="stat-value text-white" th:text="${totalMovies}">0</div>
                             </div>
-                            <div class="stat-icon bg-danger bg-opacity-25 text-danger"><i class="fa-solid fa-film"></i></div>
+                            <div class="stat-icon bg-danger bg-opacity-25 text-danger">
+                                <i class="fa-solid fa-film"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card-stat">
                         <div class="d-flex justify-content-between align-items-start">
@@ -90,10 +222,13 @@
                                 <p class="text-secondary mb-1 small text-uppercase fw-bold">Tổng Hoá Đơn</p>
                                 <div class="stat-value text-white" th:text="${totalBookings}">0</div>
                             </div>
-                            <div class="stat-icon bg-warning bg-opacity-25 text-warning"><i class="fa-solid fa-ticket"></i></div>
+                            <div class="stat-icon bg-warning bg-opacity-25 text-warning">
+                                <i class="fa-solid fa-ticket"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card-stat">
                         <div class="d-flex justify-content-between align-items-start">
@@ -101,30 +236,38 @@
                                 <p class="text-secondary mb-1 small text-uppercase fw-bold">Tổng Người Dùng</p>
                                 <div class="stat-value text-white" th:text="${totalUsers}">0</div>
                             </div>
-                            <div class="stat-icon bg-info bg-opacity-25 text-info"><i class="fa-solid fa-users"></i></div>
+                            <div class="stat-icon bg-info bg-opacity-25 text-info">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card-stat">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <p class="text-secondary mb-1 small text-uppercase fw-bold">Doanh Thu Hôm Nay</p>
-                                <div class="stat-value text-warning" th:text="${#numbers.formatDecimal(todayRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
+                                <div class="stat-value text-warning"
+                                     th:text="${#numbers.formatDecimal(todayRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
                             </div>
-                            <div class="stat-icon bg-success bg-opacity-25 text-success"><i class="fa-solid fa-coins"></i></div>
+                            <div class="stat-icon bg-success bg-opacity-25 text-success">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- Thống kê bổ sung -->
+
+            <!-- Hàng 2 -->
             <div class="row g-4 mb-4">
                 <div class="col-md-3">
                     <div class="card-stat">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <p class="text-secondary mb-1 small text-uppercase fw-bold">Tổng Doanh Thu</p>
-                                <div class="stat-value text-success" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
+                                <div class="stat-value text-success"
+                                     th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</div>
                             </div>
                             <div class="stat-icon bg-success bg-opacity-25 text-success">
                                 <i class="fa-solid fa-sack-dollar"></i>
@@ -176,7 +319,7 @@
                 </div>
             </div>
 
-            <!-- Báo cáo phim nổi bật -->
+            <!-- Báo cáo nhanh -->
             <div class="card border-secondary bg-dark mb-4">
                 <div class="card-header bg-info bg-opacity-25 border-secondary">
                     <h6 class="mb-0 fw-bold">
@@ -191,56 +334,70 @@
                 </div>
             </div>
 
-            <!-- Recent Bookings -->
+            <!-- Hoá đơn gần đây -->
             <div class="card border-secondary bg-dark">
                 <div class="card-header bg-danger bg-opacity-25 border-secondary">
-                    <h6 class="mb-0 fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i>Hoá Đơn Gần Đây</h6>
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i>Hoá Đơn Gần Đây
+                    </h6>
                 </div>
+
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-dark table-hover mb-0 table-dark-custom">
                             <thead>
-                                <tr>
-                                    <th class="text-center">#</th>
-                                    <th>Khách Hàng</th>
-                                    <th>Phim</th>
-                                    <th>Suất Chiếu</th>
-                                    <th>Ghế</th>
-                                    <th>Tổng Tiền</th>
-                                    <th>Trạng Thái</th>
-                                    <th>Thời Gian</th>
-                                </tr>
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th>Khách Hàng</th>
+                                <th>Phim</th>
+                                <th>Suất Chiếu</th>
+                                <th>Ghế</th>
+                                <th>Tổng Tiền</th>
+                                <th>Trạng Thái</th>
+                                <th>Thời Gian</th>
+                            </tr>
                             </thead>
                             <tbody>
-                                <tr th:each="b, iter : ${recentBookings}">
-                                    <td class="text-center" th:text="${iter.index + 1}">1</td>
-                                    <td>
-                                        <div th:text="${b.customerName}">Name</div>
-                                        <small class="text-secondary" th:text="${b.customerEmail}">email</small>
-                                    </td>
-                                    <td th:text="${b.showtime?.movie?.title ?: 'N/A'}">Phim</td>
-                                    <td th:text="${b.showtime != null ? #temporals.format(b.showtime.startTime, 'dd/MM HH:mm') : 'N/A'}">Ngày</td>
-                                    <td><span class="badge bg-secondary" th:text="${b.seatNumbers}">A1</span></td>
-                                    <td class="text-warning fw-bold" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</td>
-                                    <td>
-                                        <span th:if="${b.status == 'SUCCESS'}" class="badge badge-success">Thành Công</span>
-                                        <span th:if="${b.status == 'CANCELLED'}" class="badge badge-danger">Đã Hủy</span>
-                                        <span th:if="${b.status == 'PENDING'}" class="badge badge-warning">Chờ</span>
-                                    </td>
-                                    <td th:text="${#temporals.format(b.bookingTime, 'dd/MM/yyyy HH:mm')}">Time</td>
-                                </tr>
-                                <tr th:if="${#lists.isEmpty(recentBookings)}">
-                                    <td colspan="8" class="text-center text-secondary py-4">Chưa có hoá đơn nào.</td>
-                                </tr>
+                            <tr th:if="${#lists.isEmpty(recentBookings)}">
+                                <td colspan="8" class="text-center text-secondary py-4">
+                                    Chưa có hoá đơn nào.
+                                </td>
+                            </tr>
+
+                            <tr th:each="b, iter : ${recentBookings}">
+                                <td class="text-center" th:text="${iter.index + 1}">1</td>
+                                <td>
+                                    <div th:text="${b.customerName != null and !#strings.isEmpty(b.customerName) ? b.customerName : 'Khách hàng'}">Name</div>
+                                    <small class="text-secondary" th:text="${b.customerEmail != null ? b.customerEmail : 'Không có email'}">email</small>
+                                </td>
+                                <td th:text="${b.showtime != null and b.showtime.movie != null ? b.showtime.movie.title : 'N/A'}">Phim</td>
+                                <td th:text="${b.showtime != null and b.showtime.startTime != null ? #temporals.format(b.showtime.startTime, 'dd/MM HH:mm') : 'N/A'}">Ngày</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${b.seatNumbers != null ? b.seatNumbers : 'N/A'}">A1</span>
+                                </td>
+                                <td class="text-warning fw-bold"
+                                    th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</td>
+                                <td>
+                                    <span th:if="${#strings.equalsIgnoreCase(b.status, 'SUCCESS')}" class="badge badge-success">Thành Công</span>
+                                    <span th:if="${#strings.equalsIgnoreCase(b.status, 'CANCELLED')}" class="badge badge-danger">Đã Hủy</span>
+                                    <span th:if="${#strings.equalsIgnoreCase(b.status, 'PENDING')}" class="badge badge-warning">Chờ Xử Lý</span>
+                                    <span th:if="${!#strings.equalsIgnoreCase(b.status, 'SUCCESS')
+                                                  and !#strings.equalsIgnoreCase(b.status, 'CANCELLED')
+                                                  and !#strings.equalsIgnoreCase(b.status, 'PENDING')}"
+                                          class="badge badge-info"
+                                          th:text="${b.status != null ? b.status : 'Khác'}">Khác</span>
+                                </td>
+                                <td th:text="${b.bookingTime != null ? #temporals.format(b.bookingTime, 'dd/MM/yyyy HH:mm') : 'N/A'}">29/03/2026 10:00</td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

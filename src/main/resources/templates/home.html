@@ -29,27 +29,52 @@
             padding: 60px 0;
             min-height: 450px;
             background: radial-gradient(ellipse at 50% 90%, rgba(229, 9, 20, 0.6) 0%, rgba(11, 12, 16, 0.0) 75%),
-                        url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070') center/cover;
+            url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070') center/cover;
             display: flex;
             align-items: center;
             border-bottom: 2px solid var(--primary-color);
         }
-        .hero-title { font-weight: 800; font-size: 3.5rem; text-transform: uppercase; line-height: 1.1; margin-bottom: 15px; }
 
-        /* SLIDER PHIM HOT */
+        .hero-title {
+            font-weight: 800;
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 15px;
+        }
+
+        /* ================= HOT SLIDER ================= */
         .hot-slider-box {
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.62);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(229, 9, 20, 0.5);
-            border-radius: 15px;
-            padding: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.65);
         }
-        .carousel-item img { height: 260px; object-fit: cover; object-position: center top; border-radius: 10px; }
+
+        .carousel-item img {
+            height: 330px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 14px;
+        }
+
+        .carousel-indicators [data-bs-target] {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
         .carousel-caption-custom {
-            position: absolute; bottom: 0; left: 0; right: 0;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
             background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-            padding: 30px 10px 10px; border-radius: 0 0 10px 10px; text-align: center;
+            padding: 30px 10px 10px;
+            border-radius: 0 0 10px 10px;
+            text-align: center;
         }
 
         /* ================= BỘ LỌC THỂ LOẠI ================= */
@@ -61,7 +86,10 @@
             margin-bottom: 10px;
             scrollbar-width: none;
         }
-        .category-scroll::-webkit-scrollbar { display: none; }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
 
         .btn-genre {
             border: 1px solid #444;
@@ -75,7 +103,9 @@
             white-space: nowrap;
             transition: 0.3s;
         }
-        .btn-genre:hover, .btn-genre.active {
+
+        .btn-genre:hover,
+        .btn-genre.active {
             background-color: var(--primary-color);
             color: #fff;
             border-color: var(--primary-color);
@@ -83,54 +113,308 @@
         }
 
         /* ================= MOVIE CARDS ================= */
-        .movie-card { background-color: transparent; border: none; transition: transform 0.3s ease; border-radius: 12px; cursor: pointer; }
-        .movie-card:hover { transform: translateY(-10px); }
-        .movie-poster-wrapper { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        .movie-poster { height: 380px; width: 100%; object-fit: cover; transition: transform 0.5s ease; }
-        .movie-card:hover .movie-poster { transform: scale(1.08); filter: brightness(0.8); }
-        .movie-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 100%); padding: 20px; opacity: 0; transition: opacity 0.3s ease; }
-        .movie-card:hover .movie-overlay { opacity: 1; }
-        .btn-book { background-color: var(--primary-color); color: white; border: none; border-radius: 25px; padding: 8px 20px; font-weight: 600; text-transform: uppercase; transition: 0.3s; }
-        .btn-book:hover { background-color: #b80710; color: white; box-shadow: 0 0 15px rgba(229, 9, 20, 0.6); }
-        .movie-title { font-weight: 700; font-size: 1.1rem; margin-top: 15px; margin-bottom: 5px; color: #fff; transition: 0.2s; }
-        .movie-title:hover { color: var(--primary-color); }
+        .movie-card {
+            background-color: transparent;
+            border: none;
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .movie-poster-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .movie-poster {
+            height: 380px;
+            width: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.08);
+            filter: brightness(0.8);
+        }
+
+        .movie-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 100%);
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .btn-book {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-book:hover {
+            background-color: #b80710;
+            color: white;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.6);
+        }
+
+        .movie-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: #fff;
+            transition: 0.2s;
+        }
+
+        .movie-title:hover {
+            color: var(--primary-color);
+        }
 
         /* ================= CHATBOT ================= */
         #chat-bot-btn {
-            position: fixed; bottom: 30px; right: 30px; width: 70px; height: 70px;
-            background: radial-gradient(circle, #E50914 0%, #3a0000 100%); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; color: white; cursor: pointer;
-            box-shadow: 0 0 20px rgba(229, 9, 20, 0.8); z-index: 1000; transition: 0.4s; border: 2px solid rgba(255,255,255,0.2);
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle, #E50914 0%, #3a0000 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.8);
+            z-index: 1000;
+            transition: 0.4s;
+            border: 2px solid rgba(255,255,255,0.2);
             animation: pulse-mystic 2s infinite;
         }
-        #chat-bot-btn:hover { transform: scale(1.1) rotate(15deg); box-shadow: 0 0 40px var(--mystic-red); }
-        @keyframes pulse-mystic { 0% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.6); } 50% { box-shadow: 0 0 30px rgba(229, 9, 20, 1); } 100% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.6); } }
+
+        #chat-bot-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        @keyframes pulse-mystic {
+            0% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.6); }
+            50% { box-shadow: 0 0 30px rgba(229, 9, 20, 1); }
+            100% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.6); }
+        }
 
         #chat-window {
-            display: none; position: fixed; bottom: 110px; right: 30px; width: 380px; height: 550px;
-            background: rgba(11, 12, 16, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(229, 9, 20, 0.5);
-            border-radius: 20px; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,1); z-index: 1001; overflow: hidden;
+            display: none;
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 380px;
+            height: 550px;
+            background: rgba(11, 12, 16, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(229, 9, 20, 0.5);
+            border-radius: 20px;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0,0,0,1);
+            z-index: 1001;
+            overflow: hidden;
         }
-        .chat-header { background: linear-gradient(90deg, #800000 0%, #E50914 100%); padding: 18px; font-weight: 800; color: white; display: flex; justify-content: space-between; align-items: center; }
-        #chat-content { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
-        .bot-msg { background: rgba(255,255,255,0.05); color: #e0e0e0; padding: 12px 16px; border-radius: 18px 18px 18px 2px; align-self: flex-start; max-width: 85%; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.1); }
-        .user-msg { background: linear-gradient(45deg, #E50914, #b80710); color: white; padding: 12px 16px; border-radius: 18px 18px 2px 18px; align-self: flex-end; max-width: 85%; font-size: 0.9rem; }
-        .chat-footer { padding: 15px; background: rgba(0,0,0,0.3); display: flex; gap: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
-        .chat-input { background: rgba(255,255,255,0.05) !important; border: 1px solid #444 !important; color: white !important; border-radius: 25px !important; padding: 10px 20px !important; }
-        .btn-send { width: 45px; height: 45px; border-radius: 50%; background: var(--primary-color); border: none; color: white; transition: 0.3s; }
+
+        .chat-header {
+            background: linear-gradient(90deg, #800000 0%, #E50914 100%);
+            padding: 18px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bot-msg {
+            background: rgba(255,255,255,0.05);
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 18px 18px 18px 2px;
+            align-self: flex-start;
+            max-width: 85%;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-msg {
+            background: linear-gradient(45deg, #E50914, #b80710);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 18px 18px 2px 18px;
+            align-self: flex-end;
+            max-width: 85%;
+            font-size: 0.9rem;
+        }
+
+        .chat-footer {
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .chat-input {
+            background: rgba(255,255,255,0.05) !important;
+            border: 1px solid #444 !important;
+            color: white !important;
+            border-radius: 25px !important;
+            padding: 10px 20px !important;
+        }
+
+        .btn-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            transition: 0.3s;
+        }
+
+        /* ================= POPUP QUẢNG CÁO ================= */
+        .promo-overlay{
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .promo-hidden{
+            display: none !important;
+        }
+
+        .promo-backdrop{
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.82);
+            backdrop-filter: blur(6px);
+            z-index: 1;
+        }
+
+        .promo-modal{
+            position: relative;
+            z-index: 3;
+            width: min(460px, 92vw);
+            animation: promoZoomIn .35s ease;
+        }
+
+        .promo-link{
+            display: block;
+            text-decoration: none;
+        }
+
+        .promo-image{
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 18px;
+            filter: drop-shadow(0 18px 45px rgba(0,0,0,.65));
+            transition: transform .25s ease;
+        }
+
+        .promo-image:hover{
+            transform: scale(1.02);
+        }
+
+        .promo-close{
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 52px;
+            height: 52px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(12,12,12,.92);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0,0,0,.45);
+            transition: .2s ease;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .promo-close:hover{
+            background: #e50914;
+            transform: scale(1.06);
+        }
+
+        @keyframes promoZoomIn {
+            0% {
+                opacity: 0;
+                transform: scale(.85) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .promo-modal {
+                width: min(360px, 94vw);
+            }
+
+            .promo-close {
+                width: 46px;
+                height: 46px;
+                font-size: 20px;
+                top: 8px;
+                right: 8px;
+            }
+
+            #chat-window {
+                width: calc(100vw - 24px);
+                right: 12px;
+                bottom: 95px;
+                height: 70vh;
+            }
+        }
     </style>
 </head>
 <body>
-p
-<!-- Top bar -->
+
 <div th:replace="~{fragments/navbar :: topbar}"></div>
-<!-- Main navbar -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<!-- Sidebar -->
 <div th:replace="~{fragments/navbar :: sidebar}"></div>
-<!-- Dating notification panel -->
 <div th:replace="~{fragments/navbar :: notifPanel}"></div>
-<!-- Scripts -->
 <div th:replace="~{fragments/navbar :: scripts}"></div>
 
 <header class="hero-section">
@@ -146,23 +430,83 @@ p
             <div class="col-lg-6 mt-5 mt-lg-0">
                 <div class="hot-slider-box">
                     <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                        <h6 class="text-warning fw-bold m-0"><i class="fa-solid fa-fire me-2"></i> PHIM ĐANG THỊNH HÀNH</h6>
+                        <h6 class="text-warning fw-bold m-0">
+                            <i class="fa-solid fa-fire me-2"></i> PHIM ĐANG THỊNH HÀNH
+                        </h6>
                     </div>
 
-                    <div id="hotMoviesCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            <div class="carousel-item active" data-bs-interval="3500">
-                                <img src="https://image.tmdb.org/t/p/original/7I6VUdPj6tQECNHdviJkUHD2u89.jpg" class="d-block w-100" alt="John Wick 4" referrerpolicy="no-referrer">
+                    <div id="hotMoviesCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3500">
+                        <div class="carousel-indicators mb-1">
+                            <button type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                            <button type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                            <button type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                            <button type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+                            <button type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide-to="4" aria-label="Slide 5"></button>
+                        </div>
+
+                        <div class="carousel-inner rounded-4 overflow-hidden">
+                            <div class="carousel-item active">
+                                <a href="#movies">
+                                    <img th:src="@{/images/banner_01_vung_dat_luan_hoi.jpg}"
+                                         src="/images/banner_01_vung_dat_luan_hoi.jpg"
+                                         class="d-block w-100"
+                                         alt="Vùng đất luân hồi">
+                                </a>
                                 <div class="carousel-caption-custom">
-                                    <span class="badge bg-warning text-dark mb-1">BOM TẤN HÀNH ĐỘNG</span>
-                                    <h5 class="text-white fw-bold mb-0">John Wick: Chapter 4</h5>
+                                    <span class="badge bg-warning text-dark mb-1">PHIM NỔI BẬT</span>
+                                    <h5 class="text-white fw-bold mb-0">Vùng Đất Luân Hồi</h5>
                                 </div>
                             </div>
-                            <div class="carousel-item" data-bs-interval="3500">
-                                <img src="https://image.tmdb.org/t/p/original/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg" class="d-block w-100" alt="Avengers" referrerpolicy="no-referrer">
+
+                            <div class="carousel-item">
+                                <a href="#movies">
+                                    <img th:src="@{/images/banner_02_tu_ho_dai_nao.jpg}"
+                                         src="/images/banner_02_tu_ho_dai_nao.jpg"
+                                         class="d-block w-100"
+                                         alt="Tứ hổ đại náo">
+                                </a>
                                 <div class="carousel-caption-custom">
-                                    <span class="badge bg-info text-dark mb-1">SIÊU PHẨM HOLLYWOOD</span>
-                                    <h5 class="text-white fw-bold mb-0">Avengers: Endgame</h5>
+                                    <span class="badge bg-danger mb-1">HÀNH ĐỘNG</span>
+                                    <h5 class="text-white fw-bold mb-0">Tứ Hổ Đại Náo</h5>
+                                </div>
+                            </div>
+
+                            <div class="carousel-item">
+                                <a href="#movies">
+                                    <img th:src="@{/images/banner_03_project_y.jpg}"
+                                         src="/images/banner_03_project_y.jpg"
+                                         class="d-block w-100"
+                                         alt="Project Y">
+                                </a>
+                                <div class="carousel-caption-custom">
+                                    <span class="badge bg-info text-dark mb-1">PHIM MỚI</span>
+                                    <h5 class="text-white fw-bold mb-0">Project Y</h5>
+                                </div>
+                            </div>
+
+                            <div class="carousel-item">
+                                <a href="#movies">
+                                    <img th:src="@{/images/banner_04_super_mario_galaxy.jpg}"
+                                         src="/images/banner_04_super_mario_galaxy.jpg"
+                                         class="d-block w-100"
+                                         alt="Super Mario Galaxy">
+                                </a>
+                                <div class="carousel-caption-custom">
+                                    <span class="badge bg-primary mb-1">PHIÊU LƯU</span>
+                                    <h5 class="text-white fw-bold mb-0">Super Mario Galaxy</h5>
+                                </div>
+                            </div>
+
+                            <div class="carousel-item">
+                                <a href="#movies">
+                                    <img th:src="@{/images/banner_05_chung_se_doat_mang.jpg}"
+                                         src="/images/banner_05_chung_se_doat_mang.jpg"
+                                         class="d-block w-100"
+                                         alt="Chúng sẽ đoạt mạng">
+                                </a>
+                                <div class="carousel-caption-custom">
+                                    <span class="badge bg-secondary mb-1">KINH DỊ</span>
+                                    <h5 class="text-white fw-bold mb-0">Chúng Sẽ Đoạt Mạng</h5>
                                 </div>
                             </div>
                         </div>
@@ -171,12 +515,12 @@ p
                             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                             <span class="visually-hidden">Trước</span>
                         </button>
+
                         <button class="carousel-control-next" type="button" data-bs-target="#hotMoviesCarousel" data-bs-slide="next">
                             <span class="carousel-control-next-icon" aria-hidden="true"></span>
                             <span class="visually-hidden">Sau</span>
                         </button>
                     </div>
-
                 </div>
             </div>
 
@@ -201,7 +545,10 @@ p
     </div>
 
     <div th:if="${#lists.isEmpty(movies)}" class="text-center py-5">
-        <h4 class="text-secondary"><i class="fa-regular fa-face-frown-open fa-2x mb-3 text-danger"></i><br>Không tìm thấy phim nào phù hợp.</h4>
+        <h4 class="text-secondary">
+            <i class="fa-regular fa-face-frown-open fa-2x mb-3 text-danger"></i><br>
+            Không tìm thấy phim nào phù hợp.
+        </h4>
         <a href="/" class="btn btn-outline-danger rounded-pill mt-3">Quay lại Lịch Chiếu</a>
     </div>
 
@@ -209,18 +556,34 @@ p
         <div class="col-md-3" th:each="movie : ${movies}">
             <div class="movie-card">
                 <div class="movie-poster-wrapper">
-                    <img th:src="${movie.posterUrl}" class="movie-poster" alt="Poster" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=500&auto=format&fit=crop';">
+                    <img th:src="${movie.posterUrl}"
+                         class="movie-poster"
+                         alt="Poster"
+                         referrerpolicy="no-referrer"
+                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=500&auto=format&fit=crop';">
+
                     <div class="movie-overlay text-center">
-                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-book w-100"><i class="fa-solid fa-ticket me-2"></i>Mua Vé</a>
+                        <a th:href="@{/movie/{id}(id=${movie.id})}" class="btn btn-book w-100">
+                            <i class="fa-solid fa-ticket me-2"></i>Mua Vé
+                        </a>
                     </div>
                 </div>
+
                 <div class="px-1 mt-2">
                     <a th:href="@{/movie/{id}(id=${movie.id})}" class="text-decoration-none">
                         <h5 class="movie-title text-truncate" th:text="${movie.title}">Tên Phim</h5>
                     </a>
+
                     <div class="movie-info d-flex justify-content-between mt-2">
-                        <span><i class="fa-solid fa-video text-danger me-1"></i>2D Phụ Đề</span>
-                        <span><i class="fa-regular fa-clock text-danger me-1"></i><span th:text="${movie.duration} + ' phút'"></span></span>
+                        <span>
+                            <i class="fa-solid fa-certificate text-danger me-1"></i>
+                            <span th:text="${movie.ageRating != null ? movie.ageRating : 'Đang cập nhật'}"></span>
+                        </span>
+
+                        <span th:if="${movie.duration != null}">
+                            <i class="fa-regular fa-clock text-danger me-1"></i>
+                            <span th:text="${movie.duration} + ' phút'"></span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -228,23 +591,54 @@ p
     </div>
 </div>
 
-<div id="chat-bot-btn" onclick="toggleChat()"><i class="fa-solid fa-ghost fa-2x"></i></div>
+<div id="chat-bot-btn" onclick="toggleChat()">
+    <i class="fa-solid fa-ghost fa-2x"></i>
+</div>
 
 <div id="chat-window">
     <div class="chat-header">
         <span><i class="fa-solid fa-wand-magic-sparkles me-2"></i>PELE MYSTIC AI</span>
-        <span onclick="toggleChat()" style="cursor: pointer;"><i class="fa-solid fa-xmark"></i></span>
+        <span onclick="toggleChat()" style="cursor: pointer;">
+            <i class="fa-solid fa-xmark"></i>
+        </span>
     </div>
+
     <div id="chat-content">
         <div class="bot-msg shadow-sm">Hơi thở điện ảnh đang bao trùm lấy PELE... Boss cần ta giúp gì không?</div>
     </div>
+
     <div class="chat-footer">
         <input type="text" id="chat-input" class="form-control chat-input" placeholder="Thì thầm với AI..." onkeypress="if(event.keyCode==13) sendMessage()">
-        <button class="btn-send" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        <button class="btn-send" onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
     </div>
 </div>
 
-<script>
+<!-- POPUP QUẢNG CÁO -->
+<div id="promoOverlay"
+     class="promo-overlay promo-hidden"
+     th:if="${session.loggedInUser != null}">
+    <div class="promo-backdrop" onclick="closePromo()"></div>
+
+    <div class="promo-modal" onclick="event.stopPropagation()">
+        <button type="button"
+                class="promo-close"
+                onclick="closePromo(event)"
+                aria-label="Đóng quảng cáo">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <a href="#movies" class="promo-link">
+            <img th:src="@{/images/hinh1.png}"
+                 src="/images/hinh1.png"
+                 alt="Quảng cáo nổi bật"
+                 class="promo-image">
+        </a>
+    </div>
+</div>
+
+<script th:inline="javascript">
     function toggleChat() {
         const win = document.getElementById('chat-window');
         win.style.display = (win.style.display === 'none' || win.style.display === '') ? 'flex' : 'none';
@@ -271,7 +665,48 @@ p
             content.innerHTML += `<div class="bot-msg text-danger">Ma lực bị gián đoạn, sếp kiểm tra lại Server nhé!</div>`;
         }
     }
+
+    const isLoggedIn = /*[[${session.loggedInUser != null}]]*/ false;
+    const promoUsername = /*[[${session.loggedInUser != null ? session.loggedInUser.username : ''}]]*/ '';
+    const PROMO_KEY = promoUsername ? ('pelePromoClosed_' + promoUsername) : 'pelePromoClosed_guest';
+
+    function shouldShowPromo() {
+        if (!isLoggedIn) return false;
+        return sessionStorage.getItem(PROMO_KEY) !== '1';
+    }
+
+    function openPromo() {
+        const overlay = document.getElementById('promoOverlay');
+        if (!overlay || !shouldShowPromo()) return;
+
+        overlay.classList.remove('promo-hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePromo(event) {
+        if (event) event.stopPropagation();
+
+        const overlay = document.getElementById('promoOverlay');
+        if (!overlay) return;
+
+        overlay.classList.add('promo-hidden');
+        document.body.style.overflow = '';
+        sessionStorage.setItem(PROMO_KEY, '1');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (shouldShowPromo()) {
+            setTimeout(openPromo, 600);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closePromo();
+            }
+        });
+    });
 </script>
 
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

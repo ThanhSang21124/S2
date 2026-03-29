@@ -8,9 +8,10 @@ import java.util.List;
 
 @Repository
 public interface MovieRepository extends JpaRepository<Movie, Long> {
-    // Tìm kiếm tương đối theo tên phim
+
     List<Movie> findByTitleContainingIgnoreCase(String keyword);
 
-    // Tìm kiếm tương đối theo thể loại
     List<Movie> findByGenreContainingIgnoreCase(String genre);
+
+    List<Movie> findAllByOrderByIdDesc();
 }

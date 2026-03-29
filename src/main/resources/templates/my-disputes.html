@@ -2,157 +2,449 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Khiếu nại của tôi</title>
+    <title>Khiếu nại của tôi - PELE Cinema</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <th:block th:replace="~{fragments/navbar :: navbarStyles}"></th:block>
+
     <style>
+        :root{
+            --primary:#E50914;
+            --bg-dark:#0b0c10;
+            --card-dark:#12141c;
+            --card-2:#181b24;
+            --line:rgba(255,255,255,0.08);
+            --text-soft:#c8cad3;
+        }
+
         body{
-            font-family: Arial, sans-serif;
-            background:#f5f6fa;
+            background:
+                    radial-gradient(circle at top left, rgba(229,9,20,0.12), transparent 28%),
+                    radial-gradient(circle at top right, rgba(229,9,20,0.08), transparent 22%),
+                    linear-gradient(180deg, #090a0f 0%, #0c0f16 100%);
+            color:#fff;
+            font-family:'Montserrat', sans-serif;
+            padding-top:120px;
+            min-height:100vh;
+        }
+
+        .page-wrap{
+            padding:30px 0 50px;
+        }
+
+        .dispute-shell{
+            background:linear-gradient(180deg, rgba(20,22,30,0.98), rgba(13,15,22,0.98));
+            border:1px solid rgba(229,9,20,0.15);
+            border-radius:24px;
+            box-shadow:0 18px 45px rgba(0,0,0,0.35);
+            overflow:hidden;
+        }
+
+        .dispute-hero{
+            padding:28px 30px 20px;
+            background:
+                    linear-gradient(135deg, rgba(229,9,20,0.16), rgba(229,9,20,0.03)),
+                    linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+            border-bottom:1px solid var(--line);
+        }
+
+        .dispute-title{
+            font-size:2rem;
+            font-weight:800;
+            margin:0 0 8px;
+            color:#fff;
+        }
+
+        .dispute-subtitle{
             margin:0;
-            padding:20px;
+            color:#b9bec9;
+            font-size:0.95rem;
         }
-        .container{
-            max-width:1100px;
-            margin:0 auto;
-            background:#fff;
-            padding:24px;
-            border-radius:12px;
-            box-shadow:0 2px 10px rgba(0,0,0,0.08);
+
+        .dispute-body{
+            padding:24px 24px 28px;
         }
-        h1{
-            margin-bottom:20px;
-            color:#222;
+
+        .alert-success-custom,
+        .alert-error-custom{
+            border-radius:14px;
+            padding:14px 16px;
+            margin-bottom:18px;
+            font-weight:600;
+            border:1px solid transparent;
         }
-        .alert-success{
-            background:#dcfce7;
-            color:#166534;
-            padding:12px;
-            border-radius:8px;
-            margin-bottom:15px;
+
+        .alert-success-custom{
+            background:rgba(16,185,129,0.12);
+            color:#86efac;
+            border-color:rgba(16,185,129,0.22);
         }
-        .alert-error{
-            background:#fee2e2;
-            color:#991b1b;
-            padding:12px;
-            border-radius:8px;
-            margin-bottom:15px;
+
+        .alert-error-custom{
+            background:rgba(239,68,68,0.12);
+            color:#fca5a5;
+            border-color:rgba(239,68,68,0.22);
         }
-        table{
+
+        .table-wrap{
+            overflow-x:auto;
+            border-radius:18px;
+            border:1px solid var(--line);
+            background:rgba(255,255,255,0.02);
+        }
+
+        .dispute-table{
             width:100%;
+            min-width:1200px;
             border-collapse:collapse;
-            margin-top:15px;
+            margin:0;
         }
-        th, td{
-            border:1px solid #ddd;
-            padding:12px;
+
+        .dispute-table thead th{
+            background:#171a23;
+            color:#fff;
+            font-size:0.88rem;
+            font-weight:800;
+            letter-spacing:0.2px;
+            text-align:center;
+            padding:16px 12px;
+            border-bottom:1px solid var(--line);
+            border-right:1px solid rgba(255,255,255,0.05);
+            white-space:nowrap;
+        }
+
+        .dispute-table tbody td{
+            padding:16px 12px;
             text-align:center;
             vertical-align:middle;
+            color:var(--text-soft);
+            border-bottom:1px solid rgba(255,255,255,0.06);
+            border-right:1px solid rgba(255,255,255,0.04);
+            font-size:0.9rem;
         }
-        th{
-            background:#f3f4f6;
+
+        .dispute-table tbody tr{
+            transition:background 0.2s ease;
         }
+
+        .dispute-table tbody tr:hover{
+            background:rgba(255,255,255,0.025);
+        }
+
+        .cell-title{
+            font-weight:700;
+            color:#fff;
+            line-height:1.4;
+            min-width:220px;
+        }
+
+        .cell-content{
+            max-width:220px;
+            line-height:1.45;
+            word-break:break-word;
+        }
+
+        .reply-box{
+            color:#e5e7eb;
+            line-height:1.45;
+            min-width:150px;
+            word-break:break-word;
+        }
+
+        .muted-text{
+            color:#8e97a8 !important;
+        }
+
+        .badge-status{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            padding:8px 12px;
+            border-radius:999px;
+            font-size:0.78rem;
+            font-weight:800;
+            white-space:nowrap;
+            border:1px solid transparent;
+        }
+
         .status-pending{
-            color:#f59e0b;
-            font-weight:bold;
+            background:rgba(245,158,11,0.12);
+            color:#fbbf24;
+            border-color:rgba(245,158,11,0.24);
         }
+
         .status-resolved{
-            color:#10b981;
-            font-weight:bold;
+            background:rgba(16,185,129,0.12);
+            color:#34d399;
+            border-color:rgba(16,185,129,0.22);
         }
+
         .status-rejected{
-            color:#dc2626;
-            font-weight:bold;
+            background:rgba(239,68,68,0.12);
+            color:#f87171;
+            border-color:rgba(239,68,68,0.22);
         }
-        .empty{
+
+        .badge-resolution{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            padding:8px 12px;
+            border-radius:999px;
+            background:rgba(255,255,255,0.06);
+            color:#f3f4f6;
+            font-size:0.78rem;
+            font-weight:700;
+            white-space:nowrap;
+            border:1px solid rgba(255,255,255,0.08);
+        }
+
+        .action-stack{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            min-width:120px;
+        }
+
+        .action-btn{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:6px;
+            text-decoration:none;
+            padding:9px 12px;
+            border-radius:10px;
+            color:#fff;
+            font-size:0.8rem;
+            font-weight:700;
+            transition:0.25s ease;
+        }
+
+        .action-btn:hover{
+            transform:translateY(-1px);
+            color:#fff;
+        }
+
+        .btn-seat{ background:#10b981; }
+        .btn-showtime{ background:#f59e0b; }
+        .btn-movie{ background:#2563eb; }
+        .btn-cancel{ background:#6b7280; }
+
+        .empty-box{
+            padding:50px 20px;
             text-align:center;
-            padding:20px;
-            color:#666;
+            color:#9aa3b2;
         }
-        .btn-back{
-            display:inline-block;
-            margin-top:20px;
-            background:#111827;
+
+        .empty-box i{
+            font-size:2.3rem;
+            color:#E50914;
+            margin-bottom:14px;
+            display:block;
+        }
+
+        .page-actions{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            margin-top:22px;
+            flex-wrap:wrap;
+        }
+
+        .btn-back-home{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            background:linear-gradient(135deg, #111827, #1f2937);
             color:#fff;
             text-decoration:none;
-            padding:10px 16px;
-            border-radius:8px;
+            padding:12px 18px;
+            border-radius:12px;
+            font-weight:700;
+            border:1px solid rgba(255,255,255,0.08);
+            transition:0.25s ease;
+        }
+
+        .btn-back-home:hover{
+            color:#fff;
+            transform:translateY(-1px);
+            box-shadow:0 10px 24px rgba(0,0,0,0.25);
+        }
+
+        .page-note{
+            color:#97a0b1;
+            font-size:0.88rem;
+        }
+
+        @media (max-width: 768px){
+            .dispute-title{
+                font-size:1.6rem;
+            }
+
+            .dispute-hero{
+                padding:22px 18px 18px;
+            }
+
+            .dispute-body{
+                padding:18px 14px 22px;
+            }
+
+            .page-actions{
+                flex-direction:column;
+                align-items:stretch;
+            }
+
+            .btn-back-home{
+                justify-content:center;
+            }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>Khiếu nại của tôi</h1>
 
-    <div th:if="${success}" class="alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+<div th:replace="~{fragments/navbar :: topbar}"></div>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div th:replace="~{fragments/navbar :: sidebar}"></div>
+<div th:replace="~{fragments/navbar :: notifPanel}"></div>
+<div th:replace="~{fragments/navbar :: scripts}"></div>
 
-    <table>
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Mã vé</th>
-            <th>Tiêu đề</th>
-            <th>Nội dung</th>
-            <th>Trạng thái</th>
-            <th>Hình thức xử lý</th>
-            <th>Phản hồi admin</th>
-            <th>Hành động</th>
-            <th>Ngày gửi</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:if="${#lists.isEmpty(disputes)}">
-            <td colspan="9" class="empty">Bạn chưa gửi khiếu nại nào.</td>
-        </tr>
+<div class="page-wrap">
+    <div class="container">
+        <div class="dispute-shell">
+            <div class="dispute-hero">
+                <h1 class="dispute-title">
+                    <i class="fa-solid fa-circle-exclamation text-danger me-2"></i>
+                    Khiếu nại của tôi
+                </h1>
+                <p class="dispute-subtitle">
+                    Theo dõi trạng thái xử lý, phản hồi từ quản trị viên và các thao tác được hỗ trợ cho đơn vé của bạn.
+                </p>
+            </div>
 
-        <tr th:each="d : ${disputes}">
-            <td th:text="${d.id}"></td>
-            <td th:text="${d.booking != null ? d.booking.id : '---'}"></td>
-            <td th:text="${d.subject}"></td>
-            <td th:text="${d.content}"></td>
-            <td>
-                <span th:if="${d.status == 'PENDING'}" class="status-pending">Đang chờ xử lý</span>
-                <span th:if="${d.status == 'RESOLVED'}" class="status-resolved">Đã xử lý</span>
-                <span th:if="${d.status == 'REJECTED'}" class="status-rejected">Từ chối</span>
-            </td>
+            <div class="dispute-body">
+                <div th:if="${success}" class="alert-success-custom" th:text="${success}"></div>
+                <div th:if="${error}" class="alert-error-custom" th:text="${error}"></div>
 
-            <td>
-                <span th:if="${d.resolutionType == 'CHANGE_SEAT'}">Đổi ghế</span>
-                <span th:if="${d.resolutionType == 'CHANGE_SHOWTIME'}">Đổi suất chiếu</span>
-                <span th:if="${d.resolutionType == 'CHANGE_MOVIE'}">Đổi phim khác</span>
-                <span th:if="${d.resolutionType == 'CANCEL_BOOKING'}">Hủy vé</span>
-                <span th:if="${d.resolutionType == 'REJECTED'}">Từ chối</span>
-                <span th:if="${d.resolutionType == 'OTHER'}">Khác</span>
-                <span th:if="${d.resolutionType == null || #strings.isEmpty(d.resolutionType)}">---</span>
-            </td>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(disputes)}">
+                    <table class="dispute-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mã vé</th>
+                            <th>Tiêu đề</th>
+                            <th>Nội dung</th>
+                            <th>Trạng thái</th>
+                            <th>Hình thức xử lý</th>
+                            <th>Phản hồi admin</th>
+                            <th>Hành động</th>
+                            <th>Ngày gửi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${disputes}">
+                            <td th:text="${d.id}"></td>
 
-            <td th:text="${d.adminReply != null && !#strings.isEmpty(d.adminReply) ? d.adminReply : 'Chưa có phản hồi'}"></td>
+                            <td>
+                                <span th:text="${d.booking != null ? d.booking.id : '---'}"></span>
+                            </td>
 
-            <td>
-                <a th:if="${d.booking != null and d.booking.allowSeatChange}"
-                   th:href="@{'/booking/change-seat/' + ${d.booking.id}}"
-                   class="btn-back" style="background:#10b981; margin:0; padding:8px 12px;">Đổi ghế</a>
+                            <td class="cell-title" th:text="${d.subject}"></td>
 
-                <a th:if="${d.booking != null and d.booking.allowShowtimeChange}"
-                   th:href="@{'/booking/change-showtime/' + ${d.booking.id}}"
-                   class="btn-back" style="background:#f59e0b; margin:0; padding:8px 12px;">Đổi suất</a>
+                            <td class="cell-content" th:text="${d.content}"></td>
 
-                <a th:if="${d.booking != null and d.booking.allowMovieChange}"
-                   th:href="@{'/booking/change-movie/' + ${d.booking.id}}"
-                   class="btn-back" style="background:#2563eb; margin:0; padding:8px 12px;">Đổi phim</a>
+                            <td>
+                                <span th:if="${d.status == 'PENDING'}" class="badge-status status-pending">
+                                    Đang chờ xử lý
+                                </span>
+                                <span th:if="${d.status == 'RESOLVED'}" class="badge-status status-resolved">
+                                    Đã xử lý
+                                </span>
+                                <span th:if="${d.status == 'REJECTED'}" class="badge-status status-rejected">
+                                    Từ chối
+                                </span>
+                            </td>
 
-                <a th:if="${d.booking != null and d.booking.allowCancelBooking}"
-                   th:href="@{'/booking/cancel/' + ${d.booking.id}}"
-                   class="btn-back" style="background:#6b7280; margin:0; padding:8px 12px;">Hủy vé</a>
+                            <td>
+                                <span th:if="${d.resolutionType == 'CHANGE_SEAT'}" class="badge-resolution">Đổi ghế</span>
+                                <span th:if="${d.resolutionType == 'CHANGE_SHOWTIME'}" class="badge-resolution">Đổi suất chiếu</span>
+                                <span th:if="${d.resolutionType == 'CHANGE_MOVIE'}" class="badge-resolution">Đổi phim khác</span>
+                                <span th:if="${d.resolutionType == 'CANCEL_BOOKING'}" class="badge-resolution">Hủy vé</span>
+                                <span th:if="${d.resolutionType == 'REJECTED'}" class="badge-resolution">Từ chối</span>
+                                <span th:if="${d.resolutionType == 'OTHER'}" class="badge-resolution">Khác</span>
+                                <span th:if="${d.resolutionType == null || #strings.isEmpty(d.resolutionType)}" class="muted-text">---</span>
+                            </td>
 
-                <span th:if="${d.booking == null or (!d.booking.allowSeatChange and !d.booking.allowShowtimeChange and !d.booking.allowMovieChange and !d.booking.allowCancelBooking)}">---</span>
-            </td>
+                            <td class="reply-box"
+                                th:text="${d.adminReply != null && !#strings.isEmpty(d.adminReply) ? d.adminReply : 'Chưa có phản hồi'}">
+                            </td>
 
-            <td th:text="${d.createdAt}"></td>
-        </tr>
-        </tbody>
-    </table>
+                            <td>
+                                <div class="action-stack"
+                                     th:if="${d.booking != null and (d.booking.allowSeatChange or d.booking.allowShowtimeChange or d.booking.allowMovieChange or d.booking.allowCancelBooking)}">
 
-    <a href="/" class="btn-back">← Quay lại trang chủ</a>
+                                    <a th:if="${d.booking.allowSeatChange}"
+                                       th:href="@{'/booking/change-seat/' + ${d.booking.id}}"
+                                       class="action-btn btn-seat">
+                                        <i class="fa-solid fa-couch"></i>Đổi ghế
+                                    </a>
+
+                                    <a th:if="${d.booking.allowShowtimeChange}"
+                                       th:href="@{'/booking/change-showtime/' + ${d.booking.id}}"
+                                       class="action-btn btn-showtime">
+                                        <i class="fa-solid fa-clock"></i>Đổi suất
+                                    </a>
+
+                                    <a th:if="${d.booking.allowMovieChange}"
+                                       th:href="@{'/booking/change-movie/' + ${d.booking.id}}"
+                                       class="action-btn btn-movie">
+                                        <i class="fa-solid fa-film"></i>Đổi phim
+                                    </a>
+
+                                    <a th:if="${d.booking.allowCancelBooking}"
+                                       th:href="@{'/booking/cancel/' + ${d.booking.id}}"
+                                       class="action-btn btn-cancel">
+                                        <i class="fa-solid fa-ban"></i>Hủy vé
+                                    </a>
+                                </div>
+
+                                <span th:if="${d.booking == null or (!d.booking.allowSeatChange and !d.booking.allowShowtimeChange and !d.booking.allowMovieChange and !d.booking.allowCancelBooking)}"
+                                      class="muted-text">---</span>
+                            </td>
+
+                            <td>
+                                <span th:if="${d.createdAt != null}"
+                                      th:text="${#temporals.format(d.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                                <span th:if="${d.createdAt == null}" class="muted-text">---</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(disputes)}" class="empty-box">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <div class="fw-bold mb-2">Bạn chưa gửi khiếu nại nào</div>
+                    <div>Hãy đặt vé và gửi yêu cầu nếu cần hỗ trợ đổi ghế, đổi suất hoặc xử lý đơn hàng.</div>
+                </div>
+
+                <div class="page-actions">
+                    <a href="/" class="btn-back-home">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Quay lại trang chủ
+                    </a>
+
+                    <div class="page-note">
+                        PELE Cinema hỗ trợ bạn xử lý yêu cầu nhanh hơn khi thông tin vé được cung cấp đầy đủ.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

@@ -1,12 +1,19 @@
 package com.example.demoj2ee.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bookings")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Booking {
 
     @Id
@@ -28,9 +35,9 @@ public class Booking {
     private double totalAmount;
     private LocalDateTime bookingTime;
 
-    private String status;
+    @Column(length = 30)
+    private String status = "PENDING";
 
-    // THÊM MỚI: quyền thao tác sau khi khiếu nại được chấp nhận
     @Column(name = "allow_seat_change")
     private boolean allowSeatChange = false;
 
@@ -45,4 +52,40 @@ public class Booking {
 
     @Column(name = "dispute_note", columnDefinition = "LONGTEXT")
     private String disputeNote;
+
+    @PrePersist
+    public void prePersist() {
+        if (bookingTime == null) {
+            bookingTime = LocalDateTime.now();
+        }
+        normalizeStatus();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        normalizeStatus();
+    }
+
+    private void normalizeStatus() {
+        if (status == null || status.isBlank()) {
+            status = "PENDING";
+        } else {
+            status = status.trim().toUpperCase();
+        }
+    }
+
+    @Transient
+    public boolean isSuccessStatus() {
+        return "SUCCESS".equalsIgnoreCase(status);
+    }
+
+    @Transient
+    public boolean isPendingStatus() {
+        return "PENDING".equalsIgnoreCase(status);
+    }
+
+    @Transient
+    public boolean isCancelledStatus() {
+        return "CANCELLED".equalsIgnoreCase(status);
+    }
 }

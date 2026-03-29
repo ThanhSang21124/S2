@@ -1,7 +1,10 @@
 package com.example.demoj2ee.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "users")
@@ -16,17 +19,17 @@ public class User {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String username; // Tên đăng nhập
+    private String username;
 
     @Column(nullable = false)
-    private String password; // Mật khẩu
+    private String password;
 
     @Column(nullable = false, unique = true)
-    private String email; // Email
+    private String email;
 
-    private String fullName; // Họ và tên thật
+    private String fullName;
 
-    private String phone; // Số điện thoại
+    private String phone;
 
     private String role = "USER";
 
@@ -39,31 +42,33 @@ public class User {
     @Column(name = "pele_rank")
     private String peleRank = "GHOUL";
 
-    // THÊM MỚI: trạng thái tài khoản
     @Column(name = "active")
     private boolean active = true;
 
-    public int getTotalTicketsBought() {
-        return totalTicketsBought;
+    @PrePersist
+    @PreUpdate
+    public void normalizeData() {
+        if (role == null || role.isBlank()) {
+            role = "USER";
+        } else {
+            role = role.trim().toUpperCase();
+        }
+
+        if (peleRank == null || peleRank.isBlank()) {
+            peleRank = "GHOUL";
+        }
     }
 
-    public void setTotalTicketsBought(int totalTicketsBought) {
-        this.totalTicketsBought = totalTicketsBought;
+    @Transient
+    public boolean isAdmin() {
+        return "ADMIN".equalsIgnoreCase(role);
     }
 
-    public String getPeleRank() {
-        return peleRank;
-    }
-
-    public void setPeleRank(String peleRank) {
-        this.peleRank = peleRank;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
+    @Transient
+    public String getDisplayName() {
+        if (fullName != null && !fullName.isBlank()) {
+            return fullName;
+        }
+        return username;
     }
 }
