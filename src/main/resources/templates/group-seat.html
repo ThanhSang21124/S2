@@ -65,17 +65,17 @@
             font-size: 0.65rem; font-weight: 600; color: #555;
             transition: 0.2s;
         }
-        .seat:hover:not(.occupied):not(.group-taken) { border-color: var(--accent-purple); color: #fff; transform: scale(1.1); }
+        .seat:hover:not(.occupied):not(.teammate-seat) { border-color: var(--accent-purple); color: #fff; transform: scale(1.1); }
         .seat.selected {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
             color: #fff !important;
             box-shadow: 0 0 10px rgba(102,126,234,0.6);
         }
         .seat.occupied { background: #1a1a1a !important; color: #333 !important; cursor: not-allowed; }
-        .seat.group-taken {
-            background: rgba(255,193,7,0.2) !important;
-            border-color: rgba(255,193,7,0.4) !important;
-            color: #ffc107 !important;
+        .seat.teammate-seat {
+            background: rgba(56, 189, 248, 0.18) !important;
+            border-color: rgba(56, 189, 248, 0.45) !important;
+            color: #38bdf8 !important;
             cursor: not-allowed;
         }
 
@@ -155,7 +155,7 @@
                         <div class="legend-item"><div class="seat"></div> TRỐNG</div>
                         <div class="legend-item"><div class="seat selected"></div> ĐANG CHỌN</div>
                         <div class="legend-item"><div class="seat occupied"><i class="fa-solid fa-xmark"></i></div> ĐÃ BÁN</div>
-                        <div class="legend-item"><div class="seat group-taken"><i class="fa-solid fa-user"></i></div> NHÓM KHÁC</div>
+                        <div class="legend-item"><div class="seat teammate-seat"><i class="fa-solid fa-user-group"></i></div> THÀNH VIÊN NHÓM</div>
                     </div>
                 </div>
             </div>
@@ -180,12 +180,12 @@
                         <h6 id="selected-seats-list" class="fw-bold text-white m-0">Chưa chọn ghế</h6>
                     </div>
 
-                    <div class="mb-3 p-2" style="background: rgba(255,193,7,0.08); border-radius: 8px;">
-                        <p class="text-warning small fw-bold mb-1">
-                            <i class="fas fa-info-circle me-1"></i>Ghế nhóm khác
+                    <div class="mb-3 p-2" style="background: rgba(56,189,248,0.08); border-radius: 8px; border: 1px solid rgba(56,189,248,0.2);">
+                        <p class="small fw-bold mb-1" style="color: #38bdf8;">
+                            <i class="fas fa-users me-1"></i>Ghế thành viên khác (cùng phòng)
                         </p>
-                        <div class="small text-warning" id="group-seats-list"
-                             th:text="${groupSeats != null && !groupSeats.isEmpty()} ? ${groupSeats} : 'Không có'">Không có</div>
+                        <div class="small" style="color: #94a3b8;" id="group-seats-list"
+                             th:text="${groupSeats != null && !groupSeats.isEmpty()} ? ${groupSeats} : 'Chưa có'">Chưa có</div>
                     </div>
 
                     <div class="mb-4 border-top border-secondary pt-2">
@@ -218,25 +218,31 @@
     const roomCode = [[${group.roomCode}]];
     let remainingSeconds = [[${statusData?.remainingSeconds ?: 0}]];
 
+    function normSeat(s) {
+        s = String(s || '').trim().replace(/\s+/g, '');
+        if (!s) return '';
+        return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
     const occupiedSeatsStr = [[${occupiedSeats}]] || "";
-    const occupiedSeats = occupiedSeatsStr.split(',').filter(s => s !== "");
+    const occupiedSeats = occupiedSeatsStr.split(',').map(normSeat).filter(s => s !== "");
 
     const groupSeatsStr = [[${groupSeats}]] || "";
-    const groupSeats = groupSeatsStr.split(',').filter(s => s !== "");
+    const groupSeats = groupSeatsStr.split(',').map(normSeat).filter(s => s !== "");
 
-    // Danh sach ghe da chon (tru ghe cua minh)
+    // Danh sach ghe da chon cua minh
     const mySeatsStr = [[${currentMember?.seats}]] || "";
-    const mySeats = mySeatsStr.split(',').filter(s => s !== "");
+    const mySeats = mySeatsStr.split(',').map(normSeat).filter(s => s !== "");
     selectedSeats = [...mySeats];
 
     // Danh dau ghe
     document.querySelectorAll('.seat').forEach(seat => {
-        const seatId = seat.getAttribute('data-seat');
+        const seatId = normSeat(seat.getAttribute('data-seat'));
         if (occupiedSeats.includes(seatId)) {
             seat.classList.add('occupied');
             seat.innerHTML = '<i class="fa-solid fa-xmark" style="font-size: 8px;"></i>';
         } else if (groupSeats.includes(seatId)) {
-            seat.classList.add('group-taken');
+            seat.classList.add('teammate-seat');
             seat.innerHTML = '<i class="fa-solid fa-user" style="font-size: 8px;"></i>';
         } else if (mySeats.includes(seatId)) {
             seat.classList.add('selected');
@@ -260,11 +266,11 @@
 
     // Toggle seat
     function toggleSeat(element) {
-        if (element.classList.contains('occupied') || element.classList.contains('group-taken')) return;
-        const seatId = element.getAttribute('data-seat');
+        if (element.classList.contains('occupied') || element.classList.contains('teammate-seat')) return;
+        const seatId = normSeat(element.getAttribute('data-seat'));
         if (element.classList.contains('selected')) {
             element.classList.remove('selected');
-            selectedSeats = selectedSeats.filter(s => s !== seatId);
+            selectedSeats = selectedSeats.filter(s => normSeat(s) !== seatId);
         } else {
             element.classList.add('selected');
             selectedSeats.push(seatId);

@@ -56,7 +56,7 @@ public class DatingService {
     public Map<String, Object> sendRequest(User fromUser, Long toUserId) {
         Map<String, Object> result = new HashMap<>();
 
-        DatingProfile fromProfile = datingProfileRepository.findByUser(fromUser).orElse(null);
+        DatingProfile fromProfile = datingProfileRepository.findByUserId(fromUser.getId()).orElse(null);
         if (fromProfile == null || !fromProfile.isProfileComplete()) {
             result.put("error", "Bạn cần hoàn thiện hồ sơ dating trước!");
             return result;

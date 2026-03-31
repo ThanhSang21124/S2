@@ -257,16 +257,8 @@ public class GroupBookingController {
         Set<String> occupiedSeats = groupBookingService.getOccupiedSeats(showtime.getId(), roomCode);
 
         // Lay ghe da chon trong phong
-        Set<String> groupSeats = new HashSet<>();
-        List<GroupMember> allMembers = groupMemberRepository.findByGroupBookingId(group.getId());
-        for (GroupMember m : allMembers) {
-            if (m.getId() != null && currentMember != null && m.getId().equals(currentMember.getId())) continue;
-            if (m.getSeats() != null && !m.getSeats().isEmpty()) {
-                for (String s : m.getSeats().split(",")) {
-                    groupSeats.add(s.trim());
-                }
-            }
-        }
+        Long currentId = currentMember != null ? currentMember.getId() : null;
+        Set<String> groupSeats = groupBookingService.getTeammateSelectedSeats(group.getId(), currentId);
 
         Map<String, Object> status = groupBookingService.getGroupStatus(group.getId());
 

@@ -107,24 +107,23 @@
 
                     <!-- Avatar Upload -->
                     <div class="avatar-upload-section">
-                        <!-- Current avatar -->
+                        <!-- Has avatar: show preview with click-to-change -->
                         <div th:if="${profile != null and profile.avatarUrl != null and !profile.avatarUrl.isBlank()}"
                              class="avatar-preview-wrapper">
                             <img th:src="${profile.avatarUrl}" id="avatarPreview" class="avatar-preview"
                                  onclick="document.getElementById('avatarInput').click()">
                         </div>
-                        <!-- Placeholder if no avatar -->
+                        <!-- No avatar yet: show placeholder -->
                         <div th:unless="${profile != null and profile.avatarUrl != null and !profile.avatarUrl.isBlank()}"
                              class="avatar-placeholder-view"
                              onclick="document.getElementById('avatarInput').click()">
                             <i class="fa-solid fa-camera"></i>
                         </div>
 
-                        <!-- Hidden file inputs -->
+                        <!-- Hidden file input (no required attribute) -->
                         <input type="file" name="avatarFile" id="avatarInput" class="photo-file-input"
                                accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
                                onchange="previewAvatar(this)">
-                        <input type="checkbox" name="keepAvatar" value="true" checked style="display:none;">
 
                         <label class="avatar-label" for="avatarInput">
                             <i class="fa-solid fa-cloud-arrow-up me-1"></i>Chọn Ảnh Đại Diện từ máy (Bắt buộc)
@@ -143,29 +142,29 @@
                             <label class="form-label">Tên hiển thị <span class="required-star">*</span></label>
                             <input type="text" name="displayName" class="form-control"
                                    th:value="${profile != null ? profile.displayName : ''}"
-                                   placeholder="VD: Minh, Linh, Khoa..." maxlength="50" required>
+                                   placeholder="VD: Minh, Linh, Khoa..." maxlength="50">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Tuổi <span class="required-star">*</span></label>
                             <input type="number" name="age" class="form-control" min="18" max="99"
-                                   th:value="${profile != null ? profile.age : ''}"
-                                   placeholder="VD: 25" required>
+                                   th:value="${profile != null ? (profile.age != null ? profile.age : '') : ''}"
+                                   placeholder="VD: 25">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Chiều cao (cm) <span class="required-star">*</span></label>
-                            <input type="number" name="height" class="form-control" min="100" max="250"
-                                   th:value="${profile != null ? profile.height : ''}"
-                                   placeholder="VD: 168" required>
+                            <input type="number" name="height" class="form-control" min="100" max="250" step="1"
+                                   th:value="${profile != null ? (profile.height != null ? profile.height.intValue() : '') : ''}"
+                                   placeholder="VD: 168">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Quê quán <span class="required-star">*</span></label>
                             <input type="text" name="hometown" class="form-control"
                                    th:value="${profile != null ? profile.hometown : ''}"
-                                   placeholder="VD: TP. Hồ Chí Minh, Hà Nội..." required>
+                                   placeholder="VD: TP. Hồ Chí Minh, Hà Nội...">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Tình trạng hôn nhân <span class="required-star">*</span></label>
-                            <select name="maritalStatus" class="form-select" required>
+                            <select name="maritalStatus" class="form-select">
                                 <option value="">-- Chọn --</option>
                                 <option value="SINGLE" th:selected="${profile != null and profile.maritalStatus == 'SINGLE'}">Độc thân</option>
                                 <option value="DIVORCED" th:selected="${profile != null and profile.maritalStatus == 'DIVORCED'}">Đã ly hôn</option>
@@ -183,92 +182,103 @@
 
                     <!-- Photos Section -->
                     <h5 class="text-danger mb-3">
-                        <i class="fa-solid fa-images me-2"></i>Ảnh (Tối đa 4 tấm)
+                        <i class="fa-solid fa-images me-2"></i>Ảnh Bổ Sung (Tối đa 4 tấm - Không bắt buộc)
                     </h5>
                     <div class="photo-grid mb-4">
-                        <!-- Photo 1 -->
-                        <div class="photo-slot">
-                            <div th:if="${profile != null and profile.photo1 != null and !profile.photo1.isBlank()}"
-                                 style="width:100%;height:100%;position:relative;">
-                                <img th:src="${profile.photo1}" style="width:100%;height:100%;object-fit:cover;">
-                                <button type="button" class="remove-photo-btn" onclick="removePhoto(1, this)"><i class="fa-solid fa-xmark"></i></button>
+
+                        <!-- ===== PHOTO 1 ===== -->
+                        <div class="photo-slot" id="photoSlot1">
+                            <th:block th:if="${profile != null and profile.photo1 != null and !profile.photo1.isBlank()}">
+                                <img th:src="${profile.photo1}" id="photoImg1">
+                                <button type="button" class="remove-photo-btn" onclick="removePhoto(1)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
                                 <span class="photo-existing-label"><i class="fa-solid fa-check me-1"></i>Đã có</span>
-                            </div>
-                            <div th:unless="${profile != null and profile.photo1 != null and !profile.photo1.isBlank()}"
-                                 class="photo-placeholder-inner">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Ảnh 1</span>
-                            </div>
-                            <input type="file" name="photoFile1" class="photo-file-input"
+                            </th:block>
+                            <th:block th:unless="${profile != null and profile.photo1 != null and !profile.photo1.isBlank()}">
+                                <div class="photo-placeholder-inner">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Ảnh 1</span>
+                                </div>
+                            </th:block>
+                            <!-- Hidden: track whether photo1 is kept or removed -->
+                            <input type="hidden" name="photo1Status" id="photo1Status" value="keep">
+                            <input type="file" name="photoFile1" id="photoInput1" class="photo-file-input"
                                    accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
-                                   onchange="previewPhoto(this, 1)">
-                            <input type="checkbox" name="keepPhoto1" value="true" checked style="display:none;">
-                            <div class="photo-overlay" style="position:absolute;inset:0;cursor:pointer;"
-                                 onclick="this.parentElement.querySelector('input[type=file]').click()"></div>
+                                   onchange="handlePhotoChange(this, 1)">
+                            <div class="photo-overlay"
+                                 onclick="document.getElementById('photoInput1').click()"></div>
                         </div>
 
-                        <!-- Photo 2 -->
-                        <div class="photo-slot">
-                            <div th:if="${profile != null and profile.photo2 != null and !profile.photo2.isBlank()}"
-                                 style="width:100%;height:100%;position:relative;">
-                                <img th:src="${profile.photo2}" style="width:100%;height:100%;object-fit:cover;">
-                                <button type="button" class="remove-photo-btn" onclick="removePhoto(2, this)"><i class="fa-solid fa-xmark"></i></button>
+                        <!-- ===== PHOTO 2 ===== -->
+                        <div class="photo-slot" id="photoSlot2">
+                            <th:block th:if="${profile != null and profile.photo2 != null and !profile.photo2.isBlank()}">
+                                <img th:src="${profile.photo2}" id="photoImg2">
+                                <button type="button" class="remove-photo-btn" onclick="removePhoto(2)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
                                 <span class="photo-existing-label"><i class="fa-solid fa-check me-1"></i>Đã có</span>
-                            </div>
-                            <div th:unless="${profile != null and profile.photo2 != null and !profile.photo2.isBlank()}"
-                                 class="photo-placeholder-inner">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Ảnh 2</span>
-                            </div>
-                            <input type="file" name="photoFile2" class="photo-file-input"
+                            </th:block>
+                            <th:block th:unless="${profile != null and profile.photo2 != null and !profile.photo2.isBlank()}">
+                                <div class="photo-placeholder-inner">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Ảnh 2</span>
+                                </div>
+                            </th:block>
+                            <input type="hidden" name="photo2Status" id="photo2Status" value="keep">
+                            <input type="file" name="photoFile2" id="photoInput2" class="photo-file-input"
                                    accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
-                                   onchange="previewPhoto(this, 2)">
-                            <input type="checkbox" name="keepPhoto2" value="true" checked style="display:none;">
-                            <div class="photo-overlay" style="position:absolute;inset:0;cursor:pointer;"
-                                 onclick="this.parentElement.querySelector('input[type=file]').click()"></div>
+                                   onchange="handlePhotoChange(this, 2)">
+                            <div class="photo-overlay"
+                                 onclick="document.getElementById('photoInput2').click()"></div>
                         </div>
 
-                        <!-- Photo 3 -->
-                        <div class="photo-slot">
-                            <div th:if="${profile != null and profile.photo3 != null and !profile.photo3.isBlank()}"
-                                 style="width:100%;height:100%;position:relative;">
-                                <img th:src="${profile.photo3}" style="width:100%;height:100%;object-fit:cover;">
-                                <button type="button" class="remove-photo-btn" onclick="removePhoto(3, this)"><i class="fa-solid fa-xmark"></i></button>
+                        <!-- ===== PHOTO 3 ===== -->
+                        <div class="photo-slot" id="photoSlot3">
+                            <th:block th:if="${profile != null and profile.photo3 != null and !profile.photo3.isBlank()}">
+                                <img th:src="${profile.photo3}" id="photoImg3">
+                                <button type="button" class="remove-photo-btn" onclick="removePhoto(3)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
                                 <span class="photo-existing-label"><i class="fa-solid fa-check me-1"></i>Đã có</span>
-                            </div>
-                            <div th:unless="${profile != null and profile.photo3 != null and !profile.photo3.isBlank()}"
-                                 class="photo-placeholder-inner">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Ảnh 3</span>
-                            </div>
-                            <input type="file" name="photoFile3" class="photo-file-input"
+                            </th:block>
+                            <th:block th:unless="${profile != null and profile.photo3 != null and !profile.photo3.isBlank()}">
+                                <div class="photo-placeholder-inner">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Ảnh 3</span>
+                                </div>
+                            </th:block>
+                            <input type="hidden" name="photo3Status" id="photo3Status" value="keep">
+                            <input type="file" name="photoFile3" id="photoInput3" class="photo-file-input"
                                    accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
-                                   onchange="previewPhoto(this, 3)">
-                            <input type="checkbox" name="keepPhoto3" value="true" checked style="display:none;">
-                            <div class="photo-overlay" style="position:absolute;inset:0;cursor:pointer;"
-                                 onclick="this.parentElement.querySelector('input[type=file]').click()"></div>
+                                   onchange="handlePhotoChange(this, 3)">
+                            <div class="photo-overlay"
+                                 onclick="document.getElementById('photoInput3').click()"></div>
                         </div>
 
-                        <!-- Photo 4 -->
-                        <div class="photo-slot">
-                            <div th:if="${profile != null and profile.photo4 != null and !profile.photo4.isBlank()}"
-                                 style="width:100%;height:100%;position:relative;">
-                                <img th:src="${profile.photo4}" style="width:100%;height:100%;object-fit:cover;">
-                                <button type="button" class="remove-photo-btn" onclick="removePhoto(4, this)"><i class="fa-solid fa-xmark"></i></button>
+                        <!-- ===== PHOTO 4 ===== -->
+                        <div class="photo-slot" id="photoSlot4">
+                            <th:block th:if="${profile != null and profile.photo4 != null and !profile.photo4.isBlank()}">
+                                <img th:src="${profile.photo4}" id="photoImg4">
+                                <button type="button" class="remove-photo-btn" onclick="removePhoto(4)">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
                                 <span class="photo-existing-label"><i class="fa-solid fa-check me-1"></i>Đã có</span>
-                            </div>
-                            <div th:unless="${profile != null and profile.photo4 != null and !profile.photo4.isBlank()}"
-                                 class="photo-placeholder-inner">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Ảnh 4</span>
-                            </div>
-                            <input type="file" name="photoFile4" class="photo-file-input"
+                            </th:block>
+                            <th:block th:unless="${profile != null and profile.photo4 != null and !profile.photo4.isBlank()}">
+                                <div class="photo-placeholder-inner">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Ảnh 4</span>
+                                </div>
+                            </th:block>
+                            <input type="hidden" name="photo4Status" id="photo4Status" value="keep">
+                            <input type="file" name="photoFile4" id="photoInput4" class="photo-file-input"
                                    accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
-                                   onchange="previewPhoto(this, 4)">
-                            <input type="checkbox" name="keepPhoto4" value="true" checked style="display:none;">
-                            <div class="photo-overlay" style="position:absolute;inset:0;cursor:pointer;"
-                                 onclick="this.parentElement.querySelector('input[type=file]').click()"></div>
+                                   onchange="handlePhotoChange(this, 4)">
+                            <div class="photo-overlay"
+                                 onclick="document.getElementById('photoInput4').click()"></div>
                         </div>
+
                     </div>
 
                     <!-- Active Toggle -->
@@ -287,7 +297,7 @@
 
                     <!-- Submit -->
                     <div class="text-center">
-                        <button type="submit" class="btn btn-save">
+                        <button type="submit" class="btn btn-save" onclick="return validateForm()">
                             <i class="fa-solid fa-floppy-disk me-2"></i>Lưu Hồ Sơ
                         </button>
                     </div>
@@ -299,113 +309,150 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    var avatarChanged = false;
-
+    /* ---------- Avatar Preview ---------- */
     function previewAvatar(input) {
-        if (input.files && input.files[0]) {
-            var file = input.files[0];
+        if (!input.files || !input.files[0]) return;
+        var file = input.files[0];
 
-            // Validate file type
-            var validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
-            if (!validTypes.includes(file.type)) {
-                alert('Chỉ chấp nhận file ảnh: JPG, PNG, GIF, WEBP');
-                input.value = '';
-                return;
-            }
-
-            // Validate file size (5MB)
-            if (file.size > 5 * 1024 * 1024) {
-                alert('File quá lớn. Dung lượng tối đa là 5MB.');
-                input.value = '';
-                return;
-            }
-
-            avatarChanged = true;
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var preview = document.getElementById('avatarPreview');
-                if (preview) {
-                    preview.src = e.target.result;
-                    preview.style.backgroundImage = 'none';
-                }
-            };
-            reader.readAsDataURL(file);
+        if (!['image/jpeg','image/png','image/gif','image/webp','image/bmp'].includes(file.type)) {
+            alert('Chỉ chấp nhận file ảnh: JPG, PNG, GIF, WEBP');
+            input.value = '';
+            return;
         }
-    }
-
-    function previewPhoto(input, num) {
-        if (input.files && input.files[0]) {
-            var file = input.files[0];
-
-            var validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
-            if (!validTypes.includes(file.type)) {
-                alert('Chỉ chấp nhận file ảnh: JPG, PNG, GIF, WEBP');
-                input.value = '';
-                return;
-            }
-
-            if (file.size > 5 * 1024 * 1024) {
-                alert('File quá lớn. Dung lượng tối đa là 5MB.');
-                input.value = '';
-                return;
-            }
-
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var slot = input.closest('.photo-slot');
-                var existingImg = slot.querySelector('img');
-                if (existingImg && !existingImg.src.includes('fa-plus')) {
-                    existingImg.src = e.target.result;
-                } else {
-                    // Replace placeholder with img
-                    var img = document.createElement('img');
-                    img.src = e.target.result;
-                    img.style = 'width:100%;height:100%;object-fit:cover;';
-                    slot.innerHTML = '';
-                    slot.appendChild(img);
-                    // Re-add remove button and overlay
-                    var btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'remove-photo-btn';
-                    btn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-                    btn.onclick = function(ev) { ev.stopPropagation(); removePhoto(num, btn); };
-                    slot.appendChild(btn);
-                    slot.appendChild(input);
-                }
-            };
-            reader.readAsDataURL(file);
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File quá lớn. Dung lượng tối đa là 5MB.');
+            input.value = '';
+            return;
         }
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var preview = document.getElementById('avatarPreview');
+            if (preview) {
+                preview.src = e.target.result;
+            } else {
+                // Replace placeholder with preview img
+                var wrapper = document.querySelector('.avatar-preview-wrapper');
+                if (!wrapper) {
+                    wrapper = document.createElement('div');
+                    wrapper.className = 'avatar-preview-wrapper';
+                    input.closest('.avatar-upload-section').prepend(wrapper);
+                }
+                wrapper.innerHTML = '<img id="avatarPreview" class="avatar-preview" src="' + e.target.result + '" onclick="document.getElementById(\'avatarInput\').click()">';
+            }
+            document.getElementById('avatarError').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
     }
 
-    function removePhoto(num, btn) {
-        var slot = btn.closest('.photo-slot');
-        var fileInput = slot.querySelector('input[type=file]');
-        var keepCheckbox = slot.querySelector('input[type=checkbox]');
-        if (keepCheckbox) keepCheckbox.checked = false;
-        if (fileInput) fileInput.value = '';
+    /* ---------- Photo Change (replace existing / add new) ---------- */
+    function handlePhotoChange(input, num) {
+        if (!input.files || !input.files[0]) return;
+        var file = input.files[0];
 
-        // Reset slot to placeholder
-        var span = document.createElement('span');
-        span.className = 'photo-existing-label';
-        span.innerHTML = '<i class="fa-solid fa-trash me-1"></i>Đã xóa';
-        slot.querySelector('img').src = '';
-        var placeholder = slot.querySelector('.photo-placeholder-inner') || createPlaceholder(num);
-        slot.innerHTML = '';
-        slot.appendChild(placeholder);
-        slot.appendChild(fileInput);
-        if (keepCheckbox) slot.appendChild(keepCheckbox);
-        var overlay = document.createElement('div');
-        overlay.className = 'photo-overlay';
-        overlay.style = 'position:absolute;inset:0;cursor:pointer;';
-        overlay.onclick = function() { fileInput.click(); };
-        slot.appendChild(overlay);
+        if (!['image/jpeg','image/png','image/gif','image/webp','image/bmp'].includes(file.type)) {
+            alert('Chỉ chấp nhận file ảnh: JPG, PNG, GIF, WEBP');
+            input.value = '';
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File quá lớn. Dung lượng tối đa là 5MB.');
+            input.value = '';
+            return;
+        }
+
+        // Mark this slot as "new" so backend saves it
+        document.getElementById('photo' + num + 'Status').value = 'new';
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var slot = document.getElementById('photoSlot' + num);
+            slot.innerHTML =
+                '<img id="photoImg' + num + '" src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">' +
+                '<button type="button" class="remove-photo-btn" onclick="removePhoto(' + num + ')"><i class="fa-solid fa-xmark"></i></button>' +
+                '<span class="photo-existing-label"><i class="fa-solid fa-arrow-up me-1"></i>Thay đổi</span>' +
+                '<input type="hidden" name="photo' + num + 'Status" id="photo' + num + 'Status" value="new">' +
+                '<input type="file" name="photoFile' + num + '" id="photoInput' + num + '" class="photo-file-input"' +
+                '   accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"' +
+                '   onchange="handlePhotoChange(this, ' + num + ')">' +
+                '<div class="photo-overlay" onclick="document.getElementById(\'photoInput' + num + '\').click()"></div>';
+        };
+        reader.readAsDataURL(file);
     }
 
-    function createPlaceholder(num) {
+    /* ---------- Remove Photo ---------- */
+    function removePhoto(num) {
+        event.stopPropagation();
+        document.getElementById('photo' + num + 'Status').value = 'remove';
+        var slot = document.getElementById('photoSlot' + num);
+        slot.innerHTML =
+            '<div class="photo-placeholder-inner">' +
+            '    <i class="fa-solid fa-plus"></i>' +
+            '    <span>Ảnh ' + num + '</span>' +
+            '</div>' +
+            '<input type="hidden" name="photo' + num + 'Status" id="photo' + num + 'Status" value="remove">' +
+            '<input type="file" name="photoFile' + num + '" id="photoInput' + num + '" class="photo-file-input"' +
+            '   accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"' +
+            '   onchange="handlePhotoChange(this, ' + num + ')">' +
+            '<div class="photo-overlay" onclick="document.getElementById(\'photoInput' + num + '\').click()"></div>';
+    }
+
+    /* ---------- Form Validation (client-side) ---------- */
+    function validateForm() {
+        var errors = [];
+
+        var displayName = document.querySelector('input[name="displayName"]').value.trim();
+        var age = document.querySelector('input[name="age"]').value;
+        var height = document.querySelector('input[name="height"]').value;
+        var hometown = document.querySelector('input[name="hometown"]').value.trim();
+        var maritalStatus = document.querySelector('select[name="maritalStatus"]').value;
+        var avatarInput = document.getElementById('avatarInput');
+
+        if (!displayName) errors.push('Tên hiển thị không được để trống.');
+        if (displayName.length > 50) errors.push('Tên hiển thị không được quá 50 ký tự.');
+        if (!age || age === '') errors.push('Tuổi không được để trống.');
+        else if (parseInt(age) < 18) errors.push('Bạn phải từ 18 tuổi trở lên.');
+        else if (parseInt(age) > 99) errors.push('Tuổi không được vượt quá 99.');
+        if (!height || height === '') errors.push('Chiều cao không được để trống.');
+        else if (parseInt(height) < 100) errors.push('Chiều cao phải từ 100cm trở lên.');
+        else if (parseInt(height) > 250) errors.push('Chiều cao không được vượt quá 250cm.');
+        if (!hometown) errors.push('Quê quán không được để trống.');
+        if (!maritalStatus) errors.push('Tình trạng hôn nhân không được để trống.');
+
+        // Avatar: must have existing OR new file selected
+        var hasExisting = document.querySelector('.avatar-preview') !== null;
+        var hasNewFile = avatarInput && avatarInput.files && avatarInput.files.length > 0;
+        if (!hasExisting && !hasNewFile) {
+            errors.push('Ảnh đại diện là bắt buộc.');
+        }
+
+        if (errors.length > 0) {
+            showErrors(errors);
+            return false;
+        }
+        return true;
+    }
+
+    function showErrors(errs) {
+        var container = document.querySelector('.card-dating');
+        var existing = document.getElementById('jsErrorBanner');
+        if (existing) existing.remove();
+
         var div = document.createElement('div');
-        div.className = 'photo-placeholder-inner';
-        div.innerHTML = '<i class="fa-solid fa-plus"></i><span>Ảnh ' + num + '</span>';
-        return div;
+        div.id = 'jsErrorBanner';
+        div.className = 'alert alert-danger';
+        div.style.cssText = 'background:#1a0000;border:1px solid #E50914;color:#ff4757;border-radius:10px;margin-bottom:20px;';
+        var ul = document.createElement('ul');
+        ul.className = 'mb-0';
+        ul.style.cssText = 'list-style:none;padding:0;';
+        errs.forEach(function(e) {
+            var li = document.createElement('li');
+            li.innerHTML = '<i class="fa-solid fa-circle-exclamation me-2"></i>' + e;
+            ul.appendChild(li);
+        });
+        div.appendChild(ul);
+        container.insertBefore(div, container.firstChild);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 </script>
 

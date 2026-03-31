@@ -51,11 +51,12 @@ public class GroupBooking {
         if (status == 0) status = 0;
     }
 
-    // Lay muc giam gia theo so ghe
+    // Lay muc giam gia theo so ghe (tong ghe trong phong nhom)
     public static double getDiscountBySeats(int seatCount) {
         if (seatCount >= 30) return 0.20;
         if (seatCount >= 20) return 0.15;
         if (seatCount >= 10) return 0.10;
+        if (seatCount >= 3) return 0.05;
         return 0.0;
     }
 
@@ -64,6 +65,7 @@ public class GroupBooking {
         if (seatCount >= 30) return "20%";
         if (seatCount >= 20) return "15%";
         if (seatCount >= 10) return "10%";
+        if (seatCount >= 3) return "5%";
         return "0%";
     }
 

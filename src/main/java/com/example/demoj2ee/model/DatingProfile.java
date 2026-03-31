@@ -67,9 +67,10 @@ public class DatingProfile {
     }
 
     public boolean isProfileComplete() {
+        int hcm = height == null ? 0 : (int) Math.round(height);
         return displayName != null && !displayName.isBlank()
             && age != null && age >= 18 && age <= 99
-            && height != null && height >= 100 && height <= 250
+            && hcm >= 100 && hcm <= 250
             && hometown != null && !hometown.isBlank()
             && maritalStatus != null && !maritalStatus.isBlank()
             && avatarUrl != null && !avatarUrl.isBlank();

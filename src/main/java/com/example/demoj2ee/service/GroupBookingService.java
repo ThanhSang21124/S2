@@ -147,19 +147,22 @@ public class GroupBookingService {
         // Kiem tra trung ghe
         String newSeatsStr = seats != null ? seats.trim() : "";
         if (!newSeatsStr.isEmpty()) {
-            Set<String> allSeats = getAllSelectedSeats(group.getId());
+            // Bỏ ghế của chính thành viên này — tránh coi ghế cũ của mình là "đã bị người khác chọn"
+            Set<String> takenByOthers = getAllSelectedSeatsExcludingMember(group.getId(), member.getId());
             String[] newSeatArr = newSeatsStr.split(",");
             for (String seat : newSeatArr) {
-                String trimmed = seat.trim();
-                if (allSeats.contains(trimmed)) {
-                    throw new RuntimeException("Ghế " + trimmed + " đã được chọn bởi thành viên khác!");
+                String trimmed = normalizeSeatCode(seat);
+                if (trimmed.isEmpty()) continue;
+                if (takenByOthers.contains(trimmed)) {
+                    throw new RuntimeException("Ghế " + trimmed + " đã được chọn bởi thành viên khác trong phòng!");
                 }
-                allSeats.add(trimmed);
+                takenByOthers.add(trimmed);
             }
         }
 
-        member.setSeats(newSeatsStr);
-        member.setJoinStatus(newSeatsStr.isEmpty() ? 1 : 2);
+        String seatsToStore = newSeatsStr.isEmpty() ? "" : normalizeSeatsCsv(newSeatsStr);
+        member.setSeats(seatsToStore);
+        member.setJoinStatus(seatsToStore.isEmpty() ? 1 : 2);
         groupMemberRepository.save(member);
 
         // Cap nhat tong ghe cho group
@@ -172,17 +175,47 @@ public class GroupBookingService {
         return member;
     }
 
-    private Set<String> getAllSelectedSeats(Long groupId) {
+    /**
+     * Ghế đã chọn bởi thành viên khác trong cùng phòng (không tính {@code excludeMemberId}).
+     * Dùng cho trang chọn ghế — hiển thị teammate, không phải "nhóm khác" bên ngoài.
+     */
+    public Set<String> getTeammateSelectedSeats(Long groupId, Long excludeMemberId) {
+        return getAllSelectedSeatsExcludingMember(groupId, excludeMemberId);
+    }
+
+    /** Ghế đã chọn trong phòng, trừ một thành viên (dùng khi validate lưu ghế). */
+    private Set<String> getAllSelectedSeatsExcludingMember(Long groupId, Long excludeMemberId) {
         Set<String> seats = new HashSet<>();
         List<GroupMember> members = groupMemberRepository.findByGroupBookingId(groupId);
         for (GroupMember m : members) {
+            if (excludeMemberId != null && m.getId() != null && m.getId().equals(excludeMemberId)) {
+                continue;
+            }
             if (m.getSeats() != null && !m.getSeats().isEmpty()) {
                 for (String s : m.getSeats().split(",")) {
-                    seats.add(s.trim());
+                    String n = normalizeSeatCode(s);
+                    if (!n.isEmpty()) seats.add(n);
                 }
             }
         }
         return seats;
+    }
+
+    private static String normalizeSeatCode(String raw) {
+        if (raw == null) return "";
+        String t = raw.trim().replaceAll("\\s+", "");
+        if (t.isEmpty()) return "";
+        return Character.toUpperCase(t.charAt(0)) + t.substring(1);
+    }
+
+    private static String normalizeSeatsCsv(String csv) {
+        if (csv == null || csv.isBlank()) return "";
+        List<String> parts = new ArrayList<>();
+        for (String s : csv.split(",")) {
+            String n = normalizeSeatCode(s);
+            if (!n.isEmpty()) parts.add(n);
+        }
+        return String.join(",", parts);
     }
 
     private void updateGroupSeats(Long groupId) {
@@ -420,7 +453,8 @@ public class GroupBookingService {
         for (Booking b : bookings) {
             if (b.getSeatNumbers() != null) {
                 for (String s : b.getSeatNumbers().split(",")) {
-                    seats.add(s.trim());
+                    String n = normalizeSeatCode(s);
+                    if (!n.isEmpty()) seats.add(n);
                 }
             }
         }
@@ -431,7 +465,8 @@ public class GroupBookingService {
             if (excludeRoomCode != null && g.getRoomCode().equals(excludeRoomCode)) continue;
             if (g.getAllSeats() != null && !g.getAllSeats().isEmpty()) {
                 for (String s : g.getAllSeats().split(",")) {
-                    seats.add(s.trim());
+                    String n = normalizeSeatCode(s);
+                    if (!n.isEmpty()) seats.add(n);
                 }
             }
         }

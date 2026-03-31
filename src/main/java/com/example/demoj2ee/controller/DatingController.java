@@ -69,20 +69,20 @@ public class DatingController {
                              @RequestParam(required = false) MultipartFile photoFile2,
                              @RequestParam(required = false) MultipartFile photoFile3,
                              @RequestParam(required = false) MultipartFile photoFile4,
-                             @RequestParam(required = false) Boolean keepAvatar,
-                             @RequestParam(required = false) Boolean keepPhoto1,
-                             @RequestParam(required = false) Boolean keepPhoto2,
-                             @RequestParam(required = false) Boolean keepPhoto3,
-                             @RequestParam(required = false) Boolean keepPhoto4,
+                             @RequestParam(required = false) String photo1Status,
+                             @RequestParam(required = false) String photo2Status,
+                             @RequestParam(required = false) String photo3Status,
+                             @RequestParam(required = false) String photo4Status,
                              @RequestParam(required = false) Boolean isActive,
                              RedirectAttributes ra) {
 
         User user = getUser(session);
-        if (user == null) return "redirect:/login";
+        if (user == null || user.getId() == null) return "redirect:/login";
 
+        // ── Validate text fields ──
         List<String> errors = new ArrayList<>();
         if (displayName == null || displayName.isBlank()) errors.add("Tên hiển thị không được để trống.");
-        if (displayName != null && displayName.length() > 50) errors.add("Tên hiển thị không được quá 50 ký tự.");
+        else if (displayName.length() > 50) errors.add("Tên hiển thị không được quá 50 ký tự.");
         if (age == null) errors.add("Tuổi không được để trống.");
         else if (age < 18) errors.add("Bạn phải từ 18 tuổi trở lên.");
         else if (age > 99) errors.add("Tuổi không được vượt quá 99.");
@@ -92,32 +92,27 @@ public class DatingController {
         if (hometown == null || hometown.isBlank()) errors.add("Quê quán không được để trống.");
         if (maritalStatus == null || maritalStatus.isBlank()) errors.add("Tình trạng hôn nhân không được để trống.");
 
+        // ── Avatar: need existing OR new file ──
         DatingProfile existing = datingService.getOrCreateProfile(user);
         boolean hasNewAvatar = avatarFile != null && !avatarFile.isEmpty();
-        boolean hasNewPhoto1 = photoFile1 != null && !photoFile1.isEmpty();
-        boolean hasNewPhoto2 = photoFile2 != null && !photoFile2.isEmpty();
-        boolean hasNewPhoto3 = photoFile3 != null && !photoFile3.isEmpty();
-        boolean hasNewPhoto4 = photoFile4 != null && !photoFile4.isEmpty();
-
-        if (!hasNewAvatar && (keepAvatar == null || !keepAvatar)) {
-            if (existing.getAvatarUrl() == null || existing.getAvatarUrl().isBlank()) {
-                errors.add("Ảnh đại diện là bắt buộc.");
-            }
+        if (!hasNewAvatar && (existing.getAvatarUrl() == null || existing.getAvatarUrl().isBlank())) {
+            errors.add("Ảnh đại diện là bắt buộc. Vui lòng chọn ảnh từ máy.");
         }
 
-        // Validate file types
+        // Validate new file types
         if (hasNewAvatar && !isValidImage(avatarFile)) errors.add("Ảnh đại diện phải là file ảnh (jpg, png, gif, webp).");
-        if (hasNewPhoto1 && !isValidImage(photoFile1)) errors.add("Photo 1 phải là file ảnh.");
-        if (hasNewPhoto2 && !isValidImage(photoFile2)) errors.add("Photo 2 phải là file ảnh.");
-        if (hasNewPhoto3 && !isValidImage(photoFile3)) errors.add("Photo 3 phải là file ảnh.");
-        if (hasNewPhoto4 && !isValidImage(photoFile4)) errors.add("Photo 4 phải là file ảnh.");
+        if (photoFile1 != null && !photoFile1.isEmpty() && !isValidImage(photoFile1)) errors.add("Photo 1 phải là file ảnh.");
+        if (photoFile2 != null && !photoFile2.isEmpty() && !isValidImage(photoFile2)) errors.add("Photo 2 phải là file ảnh.");
+        if (photoFile3 != null && !photoFile3.isEmpty() && !isValidImage(photoFile3)) errors.add("Photo 3 phải là file ảnh.");
+        if (photoFile4 != null && !photoFile4.isEmpty() && !isValidImage(photoFile4)) errors.add("Photo 4 phải là file ảnh.");
 
         if (!errors.isEmpty()) {
             ra.addFlashAttribute("errors", errors);
             return "redirect:/dating-profile";
         }
 
-        DatingProfile profile = datingService.getOrCreateProfile(user);
+        // ── Save profile ──
+        DatingProfile profile = existing; // already fetched above
         profile.setDisplayName(displayName.trim());
         profile.setAge(age);
         profile.setHeight(height);
@@ -126,15 +121,35 @@ public class DatingController {
         profile.setMaritalStatus(maritalStatus);
         profile.setActive(isActive != null && isActive);
 
-        // Handle avatar upload
+        // Avatar upload
         if (hasNewAvatar) {
             profile.setAvatarUrl(fileToBase64(avatarFile));
         }
-        // Handle photo uploads
-        if (hasNewPhoto1) profile.setPhoto1(fileToBase64(photoFile1));
-        if (hasNewPhoto2) profile.setPhoto2(fileToBase64(photoFile2));
-        if (hasNewPhoto3) profile.setPhoto3(fileToBase64(photoFile3));
-        if (hasNewPhoto4) profile.setPhoto4(fileToBase64(photoFile4));
+
+        // Photo 1: only update if "new" or "remove"
+        if ("new".equals(photo1Status) && photoFile1 != null && !photoFile1.isEmpty()) {
+            profile.setPhoto1(fileToBase64(photoFile1));
+        } else if ("remove".equals(photo1Status)) {
+            profile.setPhoto1(null);
+        }
+        // Photo 2
+        if ("new".equals(photo2Status) && photoFile2 != null && !photoFile2.isEmpty()) {
+            profile.setPhoto2(fileToBase64(photoFile2));
+        } else if ("remove".equals(photo2Status)) {
+            profile.setPhoto2(null);
+        }
+        // Photo 3
+        if ("new".equals(photo3Status) && photoFile3 != null && !photoFile3.isEmpty()) {
+            profile.setPhoto3(fileToBase64(photoFile3));
+        } else if ("remove".equals(photo3Status)) {
+            profile.setPhoto3(null);
+        }
+        // Photo 4
+        if ("new".equals(photo4Status) && photoFile4 != null && !photoFile4.isEmpty()) {
+            profile.setPhoto4(fileToBase64(photoFile4));
+        } else if ("remove".equals(photo4Status)) {
+            profile.setPhoto4(null);
+        }
 
         datingService.saveProfile(profile);
         ra.addFlashAttribute("success", "Hồ sơ dating đã được lưu thành công!");
@@ -166,7 +181,7 @@ public class DatingController {
         User user = getUser(session);
         if (user == null) return "redirect:/login";
 
-        DatingProfile myProfile = datingProfileRepository.findByUser(user).orElse(null);
+        DatingProfile myProfile = datingProfileRepository.findByUserId(user.getId()).orElse(null);
         model.addAttribute("myProfile", myProfile);
 
         List<DatingMatch> userMatches = datingService.getUserMatches(user.getId());
@@ -203,9 +218,9 @@ public class DatingController {
                              @RequestParam String theater,
                              RedirectAttributes ra) {
         User user = getUser(session);
-        if (user == null) return "redirect:/login";
+        if (user == null || user.getId() == null) return "redirect:/login";
 
-        DatingProfile profile = datingProfileRepository.findByUser(user).orElse(null);
+        DatingProfile profile = datingProfileRepository.findByUserId(user.getId()).orElse(null);
         if (profile == null || !profile.isProfileComplete()) {
             ra.addFlashAttribute("postError", "Vui lòng hoàn thành hồ sơ dating trước khi đăng tin.");
             return "redirect:/pele-dating";
@@ -468,7 +483,7 @@ public class DatingController {
             map.put("type", n.getType());
             map.put("fromUserId", n.getFromUser().getId());
             map.put("fromUserName", n.getFromUser().getFullName());
-            DatingProfile dp = datingProfileRepository.findByUser(n.getFromUser()).orElse(null);
+            DatingProfile dp = datingProfileRepository.findByUserId(n.getFromUser().getId()).orElse(null);
             if (dp != null) {
                 map.put("displayName", dp.getDisplayName());
                 map.put("avatarUrl", dp.getAvatarUrl());
