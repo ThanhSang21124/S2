@@ -656,11 +656,12 @@ public class AdminController {
             return "redirect:/admin/users";
         }
 
-        user.setActive(!user.isActive());
+        boolean currentlyActive = Boolean.TRUE.equals(user.getActive());
+        user.setActive(!currentlyActive);
         userRepository.save(user);
 
         ra.addFlashAttribute("success",
-                user.isActive() ? "Đã mở khóa tài khoản thành công!" : "Đã khóa tài khoản thành công!");
+                Boolean.TRUE.equals(user.getActive()) ? "Đã mở khóa tài khoản thành công!" : "Đã khóa tài khoản thành công!");
         return "redirect:/admin/users";
     }
 

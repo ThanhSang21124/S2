@@ -60,7 +60,7 @@ public class AuthController {
             return "login";
         }
 
-        if (!user.isActive()) {
+        if (Boolean.FALSE.equals(user.getActive())) {
             model.addAttribute("error", "Tài khoản của bạn đã bị khóa!");
             return "login";
         }

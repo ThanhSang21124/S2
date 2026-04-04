@@ -43,7 +43,7 @@ public class User {
     private String peleRank = "GHOUL";
 
     @Column(name = "active")
-    private boolean active = true;
+    private Boolean active = true;
 
     @PrePersist
     @PreUpdate
@@ -56,6 +56,10 @@ public class User {
 
         if (peleRank == null || peleRank.isBlank()) {
             peleRank = "GHOUL";
+        }
+
+        if (active == null) {
+            active = true;
         }
     }
 

@@ -55,9 +55,9 @@ public class BookingController {
             }
 
             boolean allowed = switch (actionType == null ? "" : actionType) {
-                case "CHANGE_SEAT" -> booking.isAllowSeatChange();
-                case "CHANGE_SHOWTIME" -> booking.isAllowShowtimeChange();
-                case "CHANGE_MOVIE" -> booking.isAllowMovieChange();
+                case "CHANGE_SEAT" -> Boolean.TRUE.equals(booking.getAllowSeatChange());
+                case "CHANGE_SHOWTIME" -> Boolean.TRUE.equals(booking.getAllowShowtimeChange());
+                case "CHANGE_MOVIE" -> Boolean.TRUE.equals(booking.getAllowMovieChange());
                 default -> false;
             };
 
@@ -265,7 +265,7 @@ public class BookingController {
             return "redirect:/my-tickets";
         }
 
-        if (!booking.isAllowSeatChange()) {
+        if (!Boolean.TRUE.equals(booking.getAllowSeatChange())) {
             ra.addFlashAttribute("error", "Vé này chưa được admin cho phép đổi ghế!");
             return "redirect:/my-tickets";
         }
@@ -289,7 +289,7 @@ public class BookingController {
             return "redirect:/my-tickets";
         }
 
-        if (!booking.isAllowShowtimeChange()) {
+        if (!Boolean.TRUE.equals(booking.getAllowShowtimeChange())) {
             ra.addFlashAttribute("error", "Vé này chưa được admin cho phép đổi suất!");
             return "redirect:/my-tickets";
         }
@@ -316,7 +316,7 @@ public class BookingController {
         if (loggedInUser == null) return "redirect:/login";
 
         Booking booking = getOwnedBookingOrNull(bookingId, loggedInUser);
-        if (booking == null || !booking.isAllowShowtimeChange()) {
+        if (booking == null || !Boolean.TRUE.equals(booking.getAllowShowtimeChange())) {
             ra.addFlashAttribute("error", "Bạn không thể đổi suất cho vé này!");
             return "redirect:/my-tickets";
         }
@@ -340,7 +340,7 @@ public class BookingController {
             return "redirect:/my-tickets";
         }
 
-        if (!booking.isAllowMovieChange()) {
+        if (!Boolean.TRUE.equals(booking.getAllowMovieChange())) {
             ra.addFlashAttribute("error", "Vé này chưa được admin cho phép đổi phim!");
             return "redirect:/my-tickets";
         }
@@ -371,7 +371,7 @@ public class BookingController {
         if (loggedInUser == null) return "redirect:/login";
 
         Booking booking = getOwnedBookingOrNull(bookingId, loggedInUser);
-        if (booking == null || !booking.isAllowMovieChange()) {
+        if (booking == null || !Boolean.TRUE.equals(booking.getAllowMovieChange())) {
             ra.addFlashAttribute("error", "Bạn không thể đổi phim cho vé này!");
             return "redirect:/my-tickets";
         }
@@ -394,7 +394,7 @@ public class BookingController {
             return "redirect:/my-tickets";
         }
 
-        if (!booking.isAllowCancelBooking()) {
+        if (!Boolean.TRUE.equals(booking.getAllowCancelBooking())) {
             ra.addFlashAttribute("error", "Vé này chưa được admin cho phép hủy!");
             return "redirect:/my-tickets";
         }

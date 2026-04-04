@@ -39,16 +39,16 @@ public class Booking {
     private String status = "PENDING";
 
     @Column(name = "allow_seat_change")
-    private boolean allowSeatChange = false;
+    private Boolean allowSeatChange = false;
 
     @Column(name = "allow_showtime_change")
-    private boolean allowShowtimeChange = false;
+    private Boolean allowShowtimeChange = false;
 
     @Column(name = "allow_movie_change")
-    private boolean allowMovieChange = false;
+    private Boolean allowMovieChange = false;
 
     @Column(name = "allow_cancel_booking")
-    private boolean allowCancelBooking = false;
+    private Boolean allowCancelBooking = false;
 
     @Column(name = "dispute_note", columnDefinition = "LONGTEXT")
     private String disputeNote;
@@ -71,6 +71,18 @@ public class Booking {
             status = "PENDING";
         } else {
             status = status.trim().toUpperCase();
+        }
+        if (allowSeatChange == null) {
+            allowSeatChange = false;
+        }
+        if (allowShowtimeChange == null) {
+            allowShowtimeChange = false;
+        }
+        if (allowMovieChange == null) {
+            allowMovieChange = false;
+        }
+        if (allowCancelBooking == null) {
+            allowCancelBooking = false;
         }
     }
 
